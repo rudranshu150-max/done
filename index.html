@@ -107,19 +107,1312 @@
     const Moon = ({ className }) => <Icon className={className}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></Icon>;
 
     const LANGUAGES = [
-      { code: 'hi', label: 'हिन्दी (Hindi)', speechCode: 'hi-IN' },
-      { code: 'en', label: 'English', speechCode: 'en-IN' },
-      { code: 'bn', label: 'বাংলা (Bengali)', speechCode: 'bn-IN' },
-      { code: 'te', label: 'తెలుగు (Telugu)', speechCode: 'te-IN' },
-      { code: 'mr', label: 'मराठी (Marathi)', speechCode: 'mr-IN' },
-      { code: 'ta', label: 'தமிழ் (Tamil)', speechCode: 'ta-IN' },
-      { code: 'gu', label: 'ગુજરાતી (Gujarati)', speechCode: 'gu-IN' },
-      { code: 'kn', label: 'ಕನ್ನಡ (Kannada)', speechCode: 'kn-IN' },
-      { code: 'ml', label: 'മലയാളം (Malayalam)', speechCode: 'ml-IN' },
-      { code: 'pa', label: 'ਪੰਜਾਬੀ (Punjabi)', speechCode: 'pa-IN' },
-      { code: 'or', label: 'ଓଡ଼ିଆ (Odia)', speechCode: 'or-IN' },
-      { code: 'ur', label: 'اردو (Urdu)', speechCode: 'ur-IN' },
+      { code: 'hi', label: 'हिन्दी (Hindi)', speechCode: 'hi-IN', dir: 'ltr' },
+      { code: 'en', label: 'English', speechCode: 'en-IN', dir: 'ltr' },
+      { code: 'bn', label: 'বাংলা (Bengali)', speechCode: 'bn-IN', dir: 'ltr' },
+      { code: 'te', label: 'తెలుగు (Telugu)', speechCode: 'te-IN', dir: 'ltr' },
+      { code: 'mr', label: 'मराठी (Marathi)', speechCode: 'mr-IN', dir: 'ltr' },
+      { code: 'ta', label: 'தமிழ் (Tamil)', speechCode: 'ta-IN', dir: 'ltr' },
+      { code: 'gu', label: 'ગુજરાતી (Gujarati)', speechCode: 'gu-IN', dir: 'ltr' },
+      { code: 'kn', label: 'ಕನ್ನಡ (Kannada)', speechCode: 'kn-IN', dir: 'ltr' },
+      { code: 'ml', label: 'മലയാളം (Malayalam)', speechCode: 'ml-IN', dir: 'ltr' },
+      { code: 'pa', label: 'ਪੰਜਾਬੀ (Punjabi)', speechCode: 'pa-IN', dir: 'ltr' },
+      { code: 'or', label: 'ଓଡ଼ିଆ (Odia)', speechCode: 'or-IN', dir: 'ltr' },
+      { code: 'ur', label: 'اردو (Urdu)', speechCode: 'ur-IN', dir: 'rtl' },
     ];
+
+    const UI_TRANSLATIONS = {
+  "en": {
+    "appSubtitle": "Multilingual Prescription & Lab Companion",
+    "zeroStorage": "Zero-Storage Privacy",
+    "largerText": "A+ Larger Text",
+    "normalText": "A− Normal",
+    "tabAuto": "Auto Detect",
+    "tabRx": "Prescription",
+    "tabLab": "Lab Report",
+    "scanTitle": "Scan Prescription or Lab Report",
+    "scanSubtitle": "Works on handwritten Indian prescriptions & printed diagnostic blood panels",
+    "openCamera": "Open Camera",
+    "uploadPhoto": "Upload Photo",
+    "dragDrop": "Or drag & drop a JPG / PNG image anywhere here",
+    "demoHeader": "1-Click Demo Presets",
+    "noPhotoNeeded": "No photo needed",
+    "sampleRxTitle": "Sample Rx: Warf + Brufen Clash",
+    "sampleRxSub": "Triggers Critical Bleeding Safety Shield",
+    "sampleLabTitle": "Sample Lab: HbA1c 8.4% Panel",
+    "sampleLabSub": "Visual ranges + plain-language action step",
+    "privacyTitle": "Ephemeral Privacy:",
+    "privacyDesc": "Uploaded photos are decoded in temporary serverless memory and automatically purged right after analysis.",
+    "readyBadge": "Ready to Decode",
+    "emptyTitle": "Your decoded report & safety check will appear here",
+    "emptySubtitle": "Scan a handwritten doctor’s prescription or a diagnostic blood test report on the left—or launch one of the interactive clinical demos below.",
+    "cap1Title": "Handwriting → Generic Salt",
+    "cap1Desc": "Translates Indian prescription abbreviations (OD, BD, AC, PC) and brand names into verified generic salts & RxNorm IDs.",
+    "cap2Title": "Zero-Hallucination Safety Shield",
+    "cap2Desc": "Deterministic clinical rules + OpenFDA cross-checks catch dangerous clashes like Warfarin + Ibuprofen automatically.",
+    "cap3Title": "12 Indian Languages + Voice",
+    "cap3Desc": "Read clear visual dose schedules or listen to plain-language spoken guidance in Hindi, Bengali, Tamil, Telugu, Marathi & more.",
+    "quickPreview": "Quick preview:",
+    "tryDrugDemo": "Try Drug Clash Demo",
+    "tryLabDemo": "Try Blood Test Demo",
+    "analyzingTitle": "Analyzing Medical Document…",
+    "analyzingDesc": "Extracting handwriting, checking deterministic RxNorm & OpenFDA safety rules, and preparing voice guidance",
+    "step1": "1. Vision OCR",
+    "step2": "2. Safety Rules",
+    "step3": "3. Regional Voice",
+    "errorTitle": "Could not complete scan",
+    "invalidFile": "Please select a valid image file (JPG, PNG, or WebP).",
+    "photoPurged": "Photo Purged",
+    "printBtn": "Print",
+    "clearBtn": "Clear",
+    "voiceHeading": "Regional Voice Guidance",
+    "voiceSub": "Spoken in your selected language",
+    "playVoice": "Play Voice Summary",
+    "stopAudio": "Stop Audio",
+    "listenAlert": "Listen Alert",
+    "stopVoice": "Stop Voice",
+    "critTitle": "Critical Drug Clash Detected",
+    "modTitle": "Moderate Drug Interaction",
+    "safeTitle": "Safety Shield: No Clashes Found",
+    "sevCritical": "Critical",
+    "sevModerate": "Moderate",
+    "sevSafe": "Safe",
+    "shieldSub": "Deterministic check via RxNorm + Clinical DDI Rules & OpenFDA",
+    "safeBody": "No known critical interactions were found among these medicines. Always confirm final dosages with your doctor or pharmacist.",
+    "riskSuffix": "Risk",
+    "recAction": "Recommended Action:",
+    "sourceLabel": "Source:",
+    "decodedMeds": "Decoded Medicines",
+    "medsSub": "Brand → Generic Salt mapping & visual schedule",
+    "saveAlarms": "Save Phone Alarms (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS Alerts",
+    "rxLine": "Rx line:",
+    "confidence": "confidence",
+    "lowConfRx": "Handwriting confidence is low — please double-check this medicine & dosage with a licensed pharmacist before taking.",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "night": "Night",
+    "beforeFood": "Before food",
+    "afterFood": "After food",
+    "anytime": "Anytime",
+    "takeDose": "Take dose",
+    "notScheduled": "Not scheduled",
+    "durationLabel": "Duration:",
+    "daysUnit": "days",
+    "labSummaryTitle": "Plain-Language Lab Summary",
+    "biomarkersDecoded": "biomarkers decoded",
+    "nextStepLabel": "Recommended Next Step:",
+    "low": "Low",
+    "normal": "Normal",
+    "high": "High",
+    "critical": "Critical",
+    "lowConfLab": "Low scan confidence — verify this number against your printed lab report.",
+    "camTitle": "Live Document Scanner",
+    "camSub": "Image processed in RAM & immediately purged",
+    "flipCam": "Flip",
+    "chooseDevice": "Choose Photo from Device",
+    "initCam": "Initializing camera…",
+    "alignGuide": "Align prescription or report cleanly inside the guide",
+    "captureDecode": "Capture & Decode",
+    "camUnsupported": "Live camera is not supported in this browser. Tap Upload Photo instead.",
+    "camBlocked": "Camera permission was blocked. Please allow camera access in your browser address bar, or use Upload Photo.",
+    "remTitle": "1-Tap Dose Reminders",
+    "remSub": "Automated daily alerts for your schedule",
+    "remScheduled": "Daily Reminders Scheduled",
+    "sessionId": "Session ID:",
+    "doneBtn": "Done",
+    "mobileLabel": "Mobile Number (with country code)",
+    "scheduling": "Scheduling...",
+    "activateRem": "Activate Daily Reminders",
+    "orDownloadIcs": "Or Download Free Phone Calendar Alarms (.ics)",
+    "disclaimerTitle": "Medical Disclaimer:",
+    "disclaimerBody": "Informational aid only — confirm all prescriptions, dosages, interactions, and lab interpretations with a licensed doctor or pharmacist."
+  },
+  "hi": {
+    "appSubtitle": "बहुभाषी पर्चा और लैब रिपोर्ट सहायक",
+    "zeroStorage": "ज़ीरो-स्टोरेज गोपनीयता",
+    "largerText": "A+ बड़ा टेक्स्ट",
+    "normalText": "A− सामान्य",
+    "tabAuto": "ऑटो पहचान",
+    "tabRx": "दवा का पर्चा",
+    "tabLab": "लैब रिपोर्ट",
+    "scanTitle": "पर्चा या ब्लड टेस्ट रिपोर्ट स्कैन करें",
+    "scanSubtitle": "डॉक्टर की हस्तलिखित पर्ची और प्रिंटेड लैब रिपोर्ट दोनों के लिए उपयोगी",
+    "openCamera": "कैमरा खोलें",
+    "uploadPhoto": "फ़ोटो अपलोड करें",
+    "dragDrop": "या JPG / PNG फ़ोटो यहाँ खींचकर छोड़ें",
+    "demoHeader": "1-क्लिक डेमो उदाहरण",
+    "noPhotoNeeded": "फ़ोटो की ज़रूरत नहीं",
+    "sampleRxTitle": "सैंपल पर्चा: Warf + Brufen टकराव",
+    "sampleRxSub": "गंभीर ब्लीडिंग सेफ्टी शील्ड अलर्ट देखें",
+    "sampleLabTitle": "सैंपल लैब: HbA1c 8.4% रिपोर्ट",
+    "sampleLabSub": "आसान रेंज बार और सरल भाषा में अगला कदम",
+    "privacyTitle": "अस्थायी गोपनीयता:",
+    "privacyDesc": "अपलोड की गई फ़ोटो केवल अस्थायी मेमोरी में प्रोसेस होती है और विश्लेषण के तुरंत बाद हटा दी जाती है।",
+    "readyBadge": "डिकोड के लिए तैयार",
+    "emptyTitle": "आपकी डिकोड की गई रिपोर्ट और सुरक्षा जांच यहाँ दिखेगी",
+    "emptySubtitle": "बाईं ओर से डॉक्टर का पर्चा या ब्लड टेस्ट रिपोर्ट स्कैन करें—या नीचे दिए गए डेमो आज़माएं।",
+    "cap1Title": "हस्तलेखन → जेनेरिक सॉल्ट",
+    "cap1Desc": "भारतीय पर्चे के संकेत (OD, BD, AC, PC) और ब्रांड नाम को प्रमाणित जेनेरिक सॉल्ट व RxNorm ID में बदलता है।",
+    "cap2Title": "ज़ीरो-हैलुसिनेशन सेफ्टी शील्ड",
+    "cap2Desc": "क्लिनिकल नियम और OpenFDA जांच Warfarin + Ibuprofen जैसे खतरनाक दवा टकराव को तुरंत पकड़ते हैं।",
+    "cap3Title": "12 भारतीय भाषाएँ + आवाज़",
+    "cap3Desc": "आसान दवा शेड्यूल पढ़ें या हिंदी, बंगाली, तमिल, तेलुगु, मराठी आदि भाषाओं में आवाज़ में सुनें।",
+    "quickPreview": "तुरंत आज़माएं:",
+    "tryDrugDemo": "दवा टकराव डेमो देखें",
+    "tryLabDemo": "ब्लड टेस्ट डेमो देखें",
+    "analyzingTitle": "मेडिकल दस्तावेज़ की जांच हो रही है…",
+    "analyzingDesc": "हस्तलेखन पढ़ा जा रहा है, RxNorm व OpenFDA सुरक्षा नियम जांचे जा रहे हैं और वॉइस सारांश तैयार हो रहा है",
+    "step1": "1. विज़न OCR",
+    "step2": "2. सुरक्षा जांच",
+    "step3": "3. क्षेत्रीय आवाज़",
+    "errorTitle": "स्कैन पूरा नहीं हो सका",
+    "invalidFile": "कृपया एक मान्य फ़ोटो फ़ाइल चुनें (JPG, PNG, या WebP)।",
+    "photoPurged": "फ़ोटो मेमोरी से हटाई गई",
+    "printBtn": "प्रिंट",
+    "clearBtn": "साफ़ करें",
+    "voiceHeading": "क्षेत्रीय वॉइस मार्गदर्शन",
+    "voiceSub": "आपकी चुनी गई भाषा में सुनें",
+    "playVoice": "वॉइस सारांश सुनें",
+    "stopAudio": "आवाज़ रोकें",
+    "listenAlert": "अलर्ट सुनें",
+    "stopVoice": "आवाज़ रोकें",
+    "critTitle": "गंभीर दवा टकराव मिला",
+    "modTitle": "मध्यम दवा इंटरैक्शन चेतावनी",
+    "safeTitle": "सेफ्टी शील्ड: कोई टकराव नहीं मिला",
+    "sevCritical": "गंभीर",
+    "sevModerate": "मध्यम",
+    "sevSafe": "सुरक्षित",
+    "shieldSub": "RxNorm + क्लिनिकल DDI नियमों और OpenFDA द्वारा प्रमाणित जांच",
+    "safeBody": "इन दवाओं के बीच कोई ज्ञात गंभीर टकराव नहीं मिला। हमेशा अपने डॉक्टर या फार्मासिस्ट से अंतिम खुराक की पुष्टि करें।",
+    "riskSuffix": "जोखिम",
+    "recAction": "सुझाया गया कदम:",
+    "sourceLabel": "स्रोत:",
+    "decodedMeds": "पहचानी गई दवाइयाँ",
+    "medsSub": "ब्रांड → जेनेरिक सॉल्ट और दवा लेने का समय",
+    "saveAlarms": "फ़ोन अलार्म सेव करें (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS रिमाइंडर",
+    "rxLine": "पर्चे की पंक्ति:",
+    "confidence": "सटीकता",
+    "lowConfRx": "हस्तलेखन की स्पष्टता कम है — कृपया इस दवा और खुराक की पुष्टि फार्मासिस्ट से अवश्य करें।",
+    "morning": "सुबह",
+    "afternoon": "दोपहर",
+    "night": "रात",
+    "beforeFood": "खाने से पहले",
+    "afterFood": "खाने के बाद",
+    "anytime": "किसी भी समय",
+    "takeDose": "खुराक लें",
+    "notScheduled": "निर्धारित नहीं",
+    "durationLabel": "अवधि:",
+    "daysUnit": "दिन",
+    "labSummaryTitle": "सरल भाषा में लैब सारांश",
+    "biomarkersDecoded": "जांच मान डिकोड हुए",
+    "nextStepLabel": "सुझाया गया अगला कदम:",
+    "low": "कम",
+    "normal": "सामान्य",
+    "high": "अधिक",
+    "critical": "गंभीर",
+    "lowConfLab": "स्कैन स्पष्टता कम है — कृपया इस मान को अपनी प्रिंटेड रिपोर्ट से मिला लें।",
+    "camTitle": "लाइव दस्तावेज़ स्कैनर",
+    "camSub": "फ़ोटो केवल RAM में प्रोसेस होकर तुरंत हट जाती है",
+    "flipCam": "कैमरा बदलें",
+    "chooseDevice": "डिवाइस से फ़ोटो चुनें",
+    "initCam": "कैमरा शुरू हो रहा है…",
+    "alignGuide": "पर्चा या रिपोर्ट को फ्रेम के अंदर सीधा रखें",
+    "captureDecode": "फ़ोटो खींचें और डिकोड करें",
+    "camUnsupported": "इस ब्राउज़र में लाइव कैमरा समर्थित नहीं है। कृपया फ़ोटो अपलोड करें चुनें।",
+    "camBlocked": "कैमरा अनुमति अवरुद्ध है। कृपया ब्राउज़र में कैमरा अनुमति दें या फ़ोटो अपलोड करें।",
+    "remTitle": "1-टैप दवा रिमाइंडर",
+    "remSub": "आपके शेड्यूल के लिए दैनिक अलर्ट",
+    "remScheduled": "दैनिक रिमाइंडर सेट हुए",
+    "sessionId": "सेशन आईडी:",
+    "doneBtn": "पूर्ण",
+    "mobileLabel": "मोबाइल नंबर (कंट्री कोड सहित)",
+    "scheduling": "सेट हो रहा है...",
+    "activateRem": "दैनिक रिमाइंडर चालू करें",
+    "orDownloadIcs": "या मुफ़्त फ़ोन कैलेंडर अलार्म डाउनलोड करें (.ics)",
+    "disclaimerTitle": "चिकित्सा अस्वीकरण:",
+    "disclaimerBody": "केवल जानकारी सहायता के लिए — सभी दवाओं, खुराक, इंटरैक्शन और लैब परिणामों की पुष्टि योग्य डॉक्टर या फार्मासिस्ट से अवश्य करें।"
+  },
+  "bn": {
+    "appSubtitle": "বহুভাষিক প্রেসক্রিপশন ও ল্যাব সহায়ক",
+    "zeroStorage": "জিরো-স্টোরেজ গোপনীয়তা",
+    "largerText": "A+ বড় লেখা",
+    "normalText": "A− স্বাভাবিক",
+    "tabAuto": "অটো শনাক্ত",
+    "tabRx": "প্রেসক্রিপশন",
+    "tabLab": "ল্যাব রিপোর্ট",
+    "scanTitle": "প্রেসক্রিপশন বা ব্লাড টেস্ট রিপোর্ট স্ক্যান করুন",
+    "scanSubtitle": "হাতে লেখা প্রেসক্রিপশন এবং প্রিন্টেড ল্যাব রিপোর্টে কাজ করে",
+    "openCamera": "ক্যামেরা খুলুন",
+    "uploadPhoto": "ছবি আপলোড করুন",
+    "dragDrop": "অথবা JPG / PNG ছবি এখানে টেনে ছাড়ুন",
+    "demoHeader": "১-ক্লিক ডেমো উদাহরণ",
+    "noPhotoNeeded": "ছবির প্রয়োজন নেই",
+    "sampleRxTitle": "নমুনা Rx: Warf + Brufen সংঘাত",
+    "sampleRxSub": "গুরুতর রক্তপাতের সেফটি শিল্ড সতর্কতা দেখুন",
+    "sampleLabTitle": "নমুনা ল্যাব: HbA1c 8.4% রিপোর্ট",
+    "sampleLabSub": "সহজ রেঞ্জ বার এবং পরবর্তী পদক্ষেপ",
+    "privacyTitle": "অস্থায়ী গোপনীয়তা:",
+    "privacyDesc": "আপলোড করা ছবি অস্থায়ী মেমরিতে বিশ্লেষণ হয় এবং কাজ শেষেই স্বয়ংক্রিয়ভাবে মুছে যায়।",
+    "readyBadge": "ডিকোডের জন্য প্রস্তুত",
+    "emptyTitle": "আপনার ডিকোড করা রিপোর্ট ও নিরাপত্তা যাচাই এখানে দেখাবে",
+    "emptySubtitle": "বাম দিক থেকে প্রেসক্রিপশন বা ল্যাব রিপোর্ট স্ক্যান করুন—অথবা নিচের ডেমো পরীক্ষা করুন।",
+    "cap1Title": "হাতের লেখা → জেনেরিক সল্ট",
+    "cap1Desc": "প্রেসক্রিপশনের সংকেত (OD, BD, AC, PC) এবং ব্র্যান্ড নামকে সঠিক জেনেরিক সল্টে রূপান্তর করে।",
+    "cap2Title": "জিরো-হ্যালুসিনেশন সেফটি শিল্ড",
+    "cap2Desc": "ক্লিনিক্যাল নিয়ম ও OpenFDA যাচাই Warfarin + Ibuprofen-এর মতো বিপজ্জনক সংঘাত ধরে।",
+    "cap3Title": "১২টি ভারতীয় ভাষা + ভয়েস",
+    "cap3Desc": "সহজ ওষুধের সময়সূচী পড়ুন বা বাংলা, হিন্দি, তামিল, তেলেগুসহ নিজের ভাষায় শুনুন।",
+    "quickPreview": "দ্রুত দেখুন:",
+    "tryDrugDemo": "ওষুধ সংঘাত ডেমো",
+    "tryLabDemo": "ব্লাড টেস্ট ডেমো",
+    "analyzingTitle": "মেডিকেল নথি বিশ্লেষণ হচ্ছে…",
+    "analyzingDesc": "হাতের লেখা পড়া, RxNorm ও OpenFDA নিরাপত্তা যাচাই এবং ভয়েস সারাংশ তৈরি হচ্ছে",
+    "step1": "১. ভিশন OCR",
+    "step2": "২. নিরাপত্তা নিয়ম",
+    "step3": "৩. আঞ্চলিক ভয়েস",
+    "errorTitle": "স্ক্যান সম্পন্ন করা যায়নি",
+    "invalidFile": "অনুগ্রহ করে সঠিক ছবি ফাইল নির্বাচন করুন (JPG, PNG, বা WebP)।",
+    "photoPurged": "ছবি মুছে ফেলা হয়েছে",
+    "printBtn": "প্রিন্ট",
+    "clearBtn": "মুছুন",
+    "voiceHeading": "আঞ্চলিক ভয়েস নির্দেশনা",
+    "voiceSub": "আপনার নির্বাচিত ভাষায় শুনুন",
+    "playVoice": "ভয়েস সারাংশ শুনুন",
+    "stopAudio": "অডিও থামান",
+    "listenAlert": "সতর্কতা শুনুন",
+    "stopVoice": "ভয়েস থামান",
+    "critTitle": "গুরুতর ওষুধ সংঘাত শনাক্ত হয়েছে",
+    "modTitle": "মাঝারি ওষুধ ইন্টারঅ্যাকশন",
+    "safeTitle": "সেফটি শিল্ড: কোনো সংঘাত পাওয়া যায়নি",
+    "sevCritical": "গুরুতর",
+    "sevModerate": "মাঝারি",
+    "sevSafe": "নিরাপদ",
+    "shieldSub": "RxNorm + ক্লিনিক্যাল DDI নিয়ম এবং OpenFDA দ্বারা যাচাইকৃত",
+    "safeBody": "এই ওষুধগুলোর মধ্যে কোনো গুরুতর সংঘাত পাওয়া যায়নি। সর্বদা ডাক্তার বা ফার্মাসিস্টের সাথে ডোজ নিশ্চিত করুন।",
+    "riskSuffix": "ঝুঁকি",
+    "recAction": "প্রস্তাবিত পদক্ষেপ:",
+    "sourceLabel": "উৎস:",
+    "decodedMeds": "শনাক্তকৃত ওষুধ",
+    "medsSub": "ব্র্যান্ড → জেনেরিক সল্ট এবং খাওয়ার সময়সূচী",
+    "saveAlarms": "ফোন অ্যালার্ম সেভ (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS রিমাইন্ডার",
+    "rxLine": "প্রেসক্রিপশন লাইন:",
+    "confidence": "নিশ্চয়তা",
+    "lowConfRx": "হাতের লেখা অস্পষ্ট — খাওয়ার আগে অবশ্যই ফার্মাসিস্টের সাথে ওষুধ ও ডোজ যাচাই করুন।",
+    "morning": "সকাল",
+    "afternoon": "দুপুর",
+    "night": "রাত",
+    "beforeFood": "খাওয়ার আগে",
+    "afterFood": "খাওয়ার পরে",
+    "anytime": "যেকোনো সময়",
+    "takeDose": "ডোজ নিন",
+    "notScheduled": "নির্ধারিত নয়",
+    "durationLabel": "সময়কাল:",
+    "daysUnit": "দিন",
+    "labSummaryTitle": "সহজ ভাষায় ল্যাব সারাংশ",
+    "biomarkersDecoded": "টি পরীক্ষা ডিকোড হয়েছে",
+    "nextStepLabel": "পরবর্তী পদক্ষেপ:",
+    "low": "কম",
+    "normal": "স্বাভাবিক",
+    "high": "বেশি",
+    "critical": "গুরুতর",
+    "lowConfLab": "স্ক্যান নিশ্চয়তা কম — প্রিন্টেড রিপোর্টের সাথে সংখ্যাটি মিলিয়ে নিন।",
+    "camTitle": "লাইভ ডকুমেন্ট স্ক্যানার",
+    "camSub": "ছবি RAM-এ প্রসেস হয়ে সাথে সাথে মুছে যায়",
+    "flipCam": "ক্যামেরা ঘোরান",
+    "chooseDevice": "ডিভাইস থেকে ছবি বাছুন",
+    "initCam": "ক্যামেরা চালু হচ্ছে…",
+    "alignGuide": "ফ্রেমের ভেতরে প্রেসক্রিপশন বা রিপোর্ট স্থির রাখুন",
+    "captureDecode": "ছবি তুলুন ও ডিকোড করুন",
+    "camUnsupported": "এই ব্রাউজারে লাইভ ক্যামেরা সমর্থিত নয়। ছবি আপলোড ব্যবহার করুন।",
+    "camBlocked": "ক্যামেরার অনুমতি বন্ধ আছে। ব্রাউজার থেকে অনুমতি দিন বা ছবি আপলোড করুন।",
+    "remTitle": "১-ট্যাপ ডোজ রিমাইন্ডার",
+    "remSub": "আপনার সময়সূচী অনুযায়ী দৈনিক সতর্কতা",
+    "remScheduled": "দৈনিক রিমাইন্ডার নির্ধারিত হয়েছে",
+    "sessionId": "সেশন আইডি:",
+    "doneBtn": "সম্পন্ন",
+    "mobileLabel": "মোবাইল নম্বর (কান্ট্রি কোডসহ)",
+    "scheduling": "নির্ধারণ হচ্ছে...",
+    "activateRem": "দৈনিক রিমাইন্ডার চালু করুন",
+    "orDownloadIcs": "অথবা ফ্রি ফোন ক্যালেন্ডার অ্যালার্ম ডাউনলোড করুন (.ics)",
+    "disclaimerTitle": "চিকিৎসা সতর্কীকরণ:",
+    "disclaimerBody": "শুধুমাত্র তথ্যের সহায়তার জন্য — সব ওষুধ, ডোজ এবং ল্যাব রিপোর্ট অবশ্যই ডাক্তার বা ফার্মাসিস্টের সাথে যাচাই করুন।"
+  },
+  "te": {
+    "appSubtitle": "బహుభాషా ప్రిస్క్రిప్షన్ & ల్యాబ్ సహాయకుడు",
+    "zeroStorage": "జీరో-స్టోరేజ్ గోప్యత",
+    "largerText": "A+ పెద్ద అక్షరాలు",
+    "normalText": "A− సాధారణం",
+    "tabAuto": "ఆటో గుర్తింపు",
+    "tabRx": "ప్రిస్క్రిప్షన్",
+    "tabLab": "ల్యాబ్ రిపోర్ట్",
+    "scanTitle": "ప్రిస్క్రిప్షన్ లేదా బ్లడ్ టెస్ట్ రిపోర్ట్ స్కాన్ చేయండి",
+    "scanSubtitle": "చేతిరాత ప్రిస్క్రిప్షన్లు మరియు ప్రింటెడ్ ల్యాబ్ రిపోర్టులపై పనిచేస్తుంది",
+    "openCamera": "కెమెరా తెరవండి",
+    "uploadPhoto": "ఫోటో అప్‌లోడ్ చేయండి",
+    "dragDrop": "లేదా JPG / PNG ఫోటోను ఇక్కడ డ్రాగ్ చేయండి",
+    "demoHeader": "1-క్లిక్ డెమో నమూనాలు",
+    "noPhotoNeeded": "ఫోటో అవసరం లేదు",
+    "sampleRxTitle": "నమూనా Rx: Warf + Brufen ఘర్షణ",
+    "sampleRxSub": "తీవ్రమైన రక్తస్రావం సేఫ్టీ షీల్డ్ హెచ్చరికను చూడండి",
+    "sampleLabTitle": "నమూనా ల్యాబ్: HbA1c 8.4% రిపోర్ట్",
+    "sampleLabSub": "సులభ రేంజ్ బార్లు + తదుపరి చర్య",
+    "privacyTitle": "తాత్కాలిక గోప్యత:",
+    "privacyDesc": "అప్‌లోడ్ చేసిన ఫోటోలు తాత్కాలిక మెమరీలో ప్రాసెస్ అయి విశ్లేషణ తర్వాత వెంటనే తొలగించబడతాయి.",
+    "readyBadge": "డీకోడ్ చేయడానికి సిద్ధం",
+    "emptyTitle": "మీ డీకోడ్ చేసిన రిపోర్ట్ & భద్రతా తనిఖీ ఇక్కడ కనిపిస్తుంది",
+    "emptySubtitle": "ఎడమ వైపున ప్రిస్క్రిప్షన్ లేదా ల్యాబ్ రిపోర్ట్ స్కాన్ చేయండి—లేదా దిగువ డెమోలను ప్రయత్నించండి.",
+    "cap1Title": "చేతిరాత → జెనరిక్ సాల్ట్",
+    "cap1Desc": "ప్రిస్క్రిప్షన్ సంకేతాలు (OD, BD, AC, PC) మరియు బ్రాండ్ పేర్లను జెనరిక్ సాల్ట్‌గా మారుస్తుంది.",
+    "cap2Title": "జీరో-హాలూసినేషన్ సేఫ్టీ షీల్డ్",
+    "cap2Desc": "క్లినికల్ నియమాలు & OpenFDA తనిఖీలు Warfarin + Ibuprofen వంటి ప్రమాదకర కలయికలను పట్టుకుంటాయి.",
+    "cap3Title": "12 భారతీయ భాషలు + వాయిస్",
+    "cap3Desc": "మందుల సమయపట్టికను చదవండి లేదా తెలుగు, హిందీ, తమిళం తదితర భాషల్లో వాయిస్ వినండి.",
+    "quickPreview": "త్వరిత ప్రివ్యూ:",
+    "tryDrugDemo": "మందుల ఘర్షణ డెమో",
+    "tryLabDemo": "బ్లడ్ టెస్ట్ డెమో",
+    "analyzingTitle": "మెడికల్ డాక్యుమెంట్ విశ్లేషించబడుతోంది…",
+    "analyzingDesc": "చేతిరాత చదవడం, RxNorm & OpenFDA భద్రతా తనిఖీ మరియు వాయిస్ సారాంశం సిద్ధమవుతోంది",
+    "step1": "1. విజన్ OCR",
+    "step2": "2. భద్రతా నియమాలు",
+    "step3": "3. ప్రాంతీయ వాయిస్",
+    "errorTitle": "స్కాన్ పూర్తి కాలేదు",
+    "invalidFile": "దయచేసి సరైన చిత్రం ఫైల్‌ను ఎంచుకోండి (JPG, PNG, లేదా WebP).",
+    "photoPurged": "ఫోటో తొలగించబడింది",
+    "printBtn": "ప్రింట్",
+    "clearBtn": "క్లియర్",
+    "voiceHeading": "ప్రాంతీయ వాయిస్ మార్గదర్శనం",
+    "voiceSub": "మీరు ఎంచుకున్న భాషలో వినండి",
+    "playVoice": "వాయిస్ సారాంశం వినండి",
+    "stopAudio": "ఆడియో ఆపండి",
+    "listenAlert": "హెచ్చరిక వినండి",
+    "stopVoice": "వాయిస్ ఆపండి",
+    "critTitle": "తీవ్రమైన మందుల ఘర్షణ గుర్తించబడింది",
+    "modTitle": "మధ్యస్థ మందుల పరస్పర చర్య",
+    "safeTitle": "సేఫ్టీ షీల్డ్: ఘర్షణలు లేవు",
+    "sevCritical": "తీవ్రమైనది",
+    "sevModerate": "మధ్యస్థం",
+    "sevSafe": "సురక్షితం",
+    "shieldSub": "RxNorm + క్లినికల్ DDI నియమాలు & OpenFDA ద్వారా ధృవీకరించబడింది",
+    "safeBody": "ఈ మందుల మధ్య తెలిసిన తీవ్రమైన ఘర్షణలు లేవు. తుది మోతాదును ఎల్లప్పుడూ డాక్టర్ లేదా ఫార్మసిస్ట్‌తో నిర్ధారించండి.",
+    "riskSuffix": "ప్రమాదం",
+    "recAction": "సిఫార్సు చేసిన చర్య:",
+    "sourceLabel": "మూలం:",
+    "decodedMeds": "గుర్తించబడిన మందులు",
+    "medsSub": "బ్రాండ్ → జెనరిక్ సాల్ట్ & సమయపట్టిక",
+    "saveAlarms": "ఫోన్ అలారాలు (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS రిమైండర్లు",
+    "rxLine": "Rx లైన్:",
+    "confidence": "ఖచ్చితత్వం",
+    "lowConfRx": "చేతిరాత స్పష్టత తక్కువగా ఉంది — వేసుకునే ముందు ఫార్మసిస్ట్‌తో నిర్ధారించుకోండి.",
+    "morning": "ఉదయం",
+    "afternoon": "మధ్యాహ్నం",
+    "night": "రాత్రి",
+    "beforeFood": "భోజనానికి ముందు",
+    "afterFood": "భోజనం తర్వాత",
+    "anytime": "ఎప్పుడైనా",
+    "takeDose": "డోస్ వేసుకోండి",
+    "notScheduled": "షెడ్యూల్ లేదు",
+    "durationLabel": "వ్యవధి:",
+    "daysUnit": "రోజులు",
+    "labSummaryTitle": "సరళ భాషలో ల్యాబ్ సారాంశం",
+    "biomarkersDecoded": "పరీక్షలు డీకోడ్ అయ్యాయి",
+    "nextStepLabel": "తదుపరి చర్య:",
+    "low": "తక్కువ",
+    "normal": "సాధారణం",
+    "high": "ఎక్కువ",
+    "critical": "తీవ్రమైనది",
+    "lowConfLab": "స్కాన్ స్పష్టత తక్కువ — ప్రింటెడ్ ల్యాబ్ రిపోర్ట్‌తో ఈ విలువను సరిపోల్చండి.",
+    "camTitle": "లైవ్ డాక్యుమెంట్ స్కానర్",
+    "camSub": "ఫోటో RAM లో ప్రాసెస్ అయి వెంటనే తొలగించబడుతుంది",
+    "flipCam": "తిప్పండి",
+    "chooseDevice": "డివైస్ నుండి ఫోటో ఎంచుకోండి",
+    "initCam": "కెమెరా ప్రారంభమవుతోంది…",
+    "alignGuide": "ఫ్రేమ్ లోపల ప్రిస్క్రిప్షన్ లేదా రిపోర్ట్ సరిగ్గా ఉంచండి",
+    "captureDecode": "ఫోటో తీసి డీకోడ్ చేయండి",
+    "camUnsupported": "ఈ బ్రౌజర్‌లో లైవ్ కెమెరాకు మద్దతు లేదు. ఫోటో అప్‌లోడ్ ఉపయోగించండి.",
+    "camBlocked": "కెమెరా అనుమతి నిరోధించబడింది. బ్రౌజర్‌లో అనుమతి ఇవ్వండి లేదా ఫోటో అప్‌లోడ్ చేయండి.",
+    "remTitle": "1-ట్యాప్ డోస్ రిమైండర్లు",
+    "remSub": "మీ షెడ్యూల్ కోసం రోజువారీ అలర్ట్‌లు",
+    "remScheduled": "రోజువారీ రిమైండర్లు షెడ్యూల్ అయ్యాయి",
+    "sessionId": "సెషన్ ఐడి:",
+    "doneBtn": "పూర్తయింది",
+    "mobileLabel": "మొబైల్ నంబర్ (కంట్రీ కోడ్‌తో)",
+    "scheduling": "షెడ్యూల్ అవుతోంది...",
+    "activateRem": "రోజువారీ రిమైండర్లు ప్రారంభించండి",
+    "orDownloadIcs": "లేదా ఉచిత ఫోన్ క్యాలెండర్ అలారాలు డౌన్‌లోడ్ చేయండి (.ics)",
+    "disclaimerTitle": "వైద్య గమనిక:",
+    "disclaimerBody": "సమాచార సహాయం మాత్రమే — అన్ని మందులు, మోతాదులు మరియు ల్యాబ్ ఫలితాలను డాక్టర్ లేదా ఫార్మసిస్ట్‌తో నిర్ధారించుకోండి."
+  },
+  "mr": {
+    "appSubtitle": "बहुभाषिक प्रिस्क्रिप्शन आणि लॅब सहाय्यक",
+    "zeroStorage": "झिरो-स्टोरेज गोपनीयता",
+    "largerText": "A+ मोठा मजकूर",
+    "normalText": "A− सामान्य",
+    "tabAuto": "ऑटो ओळख",
+    "tabRx": "प्रिस्क्रिप्शन",
+    "tabLab": "लॅब रिपोर्ट",
+    "scanTitle": "प्रिस्क्रिप्शन किंवा ब्लड टेस्ट रिपोर्ट स्कॅन करा",
+    "scanSubtitle": "हस्तलिखित भारतीय प्रिस्क्रिप्शन आणि प्रिंटेड लॅब रिपोर्टवर काम करते",
+    "openCamera": "कॅमेरा उघडा",
+    "uploadPhoto": "फोटो अपलोड करा",
+    "dragDrop": "किंवा JPG / PNG फोटो येथे ड्रॅग करा",
+    "demoHeader": "1-क्लिक डेमो नमुने",
+    "noPhotoNeeded": "फोटोची गरज नाही",
+    "sampleRxTitle": "नमुना Rx: Warf + Brufen टकराव",
+    "sampleRxSub": "गंभीर रक्तस्राव सेफ्टी शील्ड अलर्ट पहा",
+    "sampleLabTitle": "नमुना लॅब: HbA1c 8.4% रिपोर्ट",
+    "sampleLabSub": "सोपे रेंज बार आणि पुढील पाऊल",
+    "privacyTitle": "तात्पुरती गोपनीयता:",
+    "privacyDesc": "अपलोड केलेले फोटो तात्पुरत्या मेमरीमध्ये तपासले जातात आणि विश्लेषणानंतर लगेच हटवले जातात.",
+    "readyBadge": "डीकोडसाठी तयार",
+    "emptyTitle": "तुमचा डीकोड केलेला रिपोर्ट आणि सुरक्षा तपासणी येथे दिसेल",
+    "emptySubtitle": "डाव्या बाजूने प्रिस्क्रिप्शन किंवा लॅब रिपोर्ट स्कॅन करा—किंवा खालील डेमो वापरून पहा.",
+    "cap1Title": "हस्तलेखन → जेनेरिक सॉल्ट",
+    "cap1Desc": "प्रिस्क्रिप्शनचे संकेत (OD, BD, AC, PC) आणि ब्रँड नावे अचूक जेनेरिक सॉल्टमध्ये रूपांतरित करते.",
+    "cap2Title": "झिरो-हॅल्युसिनेशन सेफ्टी शील्ड",
+    "cap2Desc": "क्लिनिकल नियम आणि OpenFDA तपासणी Warfarin + Ibuprofen सारखे धोकादायक टकराव पकडते.",
+    "cap3Title": "12 भारतीय भाषा + आवाज",
+    "cap3Desc": "औषधांचे वेळापत्रक वाचा किंवा मराठी, हिंदी, तमिळ, तेलुगू अशा भाषांमध्ये आवाजात ऐका.",
+    "quickPreview": "त्वरित पहा:",
+    "tryDrugDemo": "औषध टकराव डेमो",
+    "tryLabDemo": "ब्लड टेस्ट डेमो",
+    "analyzingTitle": "मेडिकल दस्तऐवजाची तपासणी सुरू आहे…",
+    "analyzingDesc": "हस्तलेखन वाचणे, RxNorm व OpenFDA सुरक्षा तपासणी आणि व्हॉइस सारांश तयार होत आहे",
+    "step1": "1. व्हिजन OCR",
+    "step2": "2. सुरक्षा नियम",
+    "step3": "3. प्रादेशिक आवाज",
+    "errorTitle": "स्कॅन पूर्ण होऊ शकला नाही",
+    "invalidFile": "कृपया वैध फोटो फाईल निवडा (JPG, PNG, किंवा WebP).",
+    "photoPurged": "फोटो हटवला गेला",
+    "printBtn": "प्रिंट",
+    "clearBtn": "साफ करा",
+    "voiceHeading": "प्रादेशिक व्हॉइस मार्गदर्शन",
+    "voiceSub": "तुमच्या निवडलेल्या भाषेत ऐका",
+    "playVoice": "व्हॉइस सारांश ऐका",
+    "stopAudio": "ऑडिओ थांबवा",
+    "listenAlert": "अलर्ट ऐका",
+    "stopVoice": "आवाज थांबवा",
+    "critTitle": "गंभीर औषध टकराव आढळला",
+    "modTitle": "मध्यम औषध परस्परक्रिया",
+    "safeTitle": "सेफ्टी शील्ड: कोणताही टकराव नाही",
+    "sevCritical": "गंभीर",
+    "sevModerate": "मध्यम",
+    "sevSafe": "सुरक्षित",
+    "shieldSub": "RxNorm + क्लिनिकल DDI नियम आणि OpenFDA द्वारे प्रमाणित",
+    "safeBody": "या औषधांमध्ये कोणताही गंभीर टकराव आढळला नाही. नेहमी डॉक्टर किंवा फार्मासिस्टकडे डोसची खात्री करा.",
+    "riskSuffix": "धोका",
+    "recAction": "सुचवलेली कृती:",
+    "sourceLabel": "स्रोत:",
+    "decodedMeds": "ओळखलेली औषधे",
+    "medsSub": "ब्रँड → जेनेरिक सॉल्ट आणि वेळापत्रक",
+    "saveAlarms": "फोन अलार्म सेव्ह (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS रिमाइंडर",
+    "rxLine": "प्रिस्क्रिप्शन ओळ:",
+    "confidence": "अचूकता",
+    "lowConfRx": "हस्तलेखन अस्पष्ट आहे — औषध घेण्यापूर्वी फार्मासिस्टकडे नक्की खात्री करा.",
+    "morning": "सकाळ",
+    "afternoon": "दुपार",
+    "night": "रात्र",
+    "beforeFood": "जेवणापूर्वी",
+    "afterFood": "जेवणानंतर",
+    "anytime": "कधीही",
+    "takeDose": "डोस घ्या",
+    "notScheduled": "निर्धारित नाही",
+    "durationLabel": "कालावधी:",
+    "daysUnit": "दिवस",
+    "labSummaryTitle": "सोप्या भाषेत लॅब सारांश",
+    "biomarkersDecoded": "चाचण्या डीकोड झाल्या",
+    "nextStepLabel": "पुढील पाऊल:",
+    "low": "कमी",
+    "normal": "सामान्य",
+    "high": "जास्त",
+    "critical": "गंभीर",
+    "lowConfLab": "स्कॅन अचूकता कमी — प्रिंटेड रिपोर्टशी हा आकडा तपासून घ्या.",
+    "camTitle": "लाइव्ह दस्तऐवज स्कॅनर",
+    "camSub": "फोटो RAM मध्ये प्रोसेस होऊन लगेच हटवला जातो",
+    "flipCam": "कॅमेरा बदला",
+    "chooseDevice": "डिव्हाइसमधून फोटो निवडा",
+    "initCam": "कॅमेरा सुरू होत आहे…",
+    "alignGuide": "प्रिस्क्रिप्शन किंवा रिपोर्ट फ्रेममध्ये नीट ठेवा",
+    "captureDecode": "फोटो काढा आणि डीकोड करा",
+    "camUnsupported": "या ब्राउझरमध्ये लाइव्ह कॅमेरा समर्थित नाही. फोटो अपलोड वापरा.",
+    "camBlocked": "कॅमेरा परवानगी बंद आहे. ब्राउझरमध्ये परवानगी द्या किंवा फोटो अपलोड करा.",
+    "remTitle": "1-टॅप डोस रिमाइंडर",
+    "remSub": "तुमच्या वेळापत्रकासाठी दैनिक अलर्ट",
+    "remScheduled": "दैनिक रिमाइंडर सेट झाले",
+    "sessionId": "सेशन आयडी:",
+    "doneBtn": "पूर्ण",
+    "mobileLabel": "मोबाईल नंबर (कंट्री कोडसह)",
+    "scheduling": "सेट होत आहे...",
+    "activateRem": "दैनिक रिमाइंडर सुरू करा",
+    "orDownloadIcs": "किंवा मोफत फोन कॅलेंडर अलार्म डाउनलोड करा (.ics)",
+    "disclaimerTitle": "वैद्यकीय सूचना:",
+    "disclaimerBody": "केवळ माहितीसाठी — सर्व औषधे, डोस आणि लॅब निष्कर्षांची खात्री डॉक्टर किंवा फार्मासिस्टकडे करा."
+  },
+  "ta": {
+    "appSubtitle": "பன்மொழி மருந்துச்சீட்டு & ஆய்வக துணைவர்",
+    "zeroStorage": "பூஜ்ஜிய-சேமிப்பு தனியுரிமை",
+    "largerText": "A+ பெரிய எழுத்து",
+    "normalText": "A− சாதாரணம்",
+    "tabAuto": "தானியங்கி",
+    "tabRx": "மருந்துச்சீட்டு",
+    "tabLab": "ஆய்வக அறிக்கை",
+    "scanTitle": "மருந்துச்சீட்டு அல்லது இரத்த பரிசோதனை அறிக்கையை ஸ்கேன் செய்யவும்",
+    "scanSubtitle": "கைப்பட எழுதிய மருந்துச்சீட்டுகள் மற்றும் ஆய்வக அறிக்கைகளில் வேலை செய்யும்",
+    "openCamera": "கேமரா திற",
+    "uploadPhoto": "புகைப்படம் பதிவேற்று",
+    "dragDrop": "அல்லது JPG / PNG படத்தை இங்கே இழுத்து விடவும்",
+    "demoHeader": "1-கிளிக் டெமோ மாதிரிகள்",
+    "noPhotoNeeded": "படம் தேவையில்லை",
+    "sampleRxTitle": "மாதிரி Rx: Warf + Brufen மோதல்",
+    "sampleRxSub": "தீவிர இரத்தப்போக்கு பாதுகாப்பு எச்சரிக்கையை காண்க",
+    "sampleLabTitle": "மாதிரி ஆய்வகம்: HbA1c 8.4% அறிக்கை",
+    "sampleLabSub": "காட்சி அளவுகள் + எளிய அடுத்த நடவடிக்கை",
+    "privacyTitle": "தற்காலிக தனியுரிமை:",
+    "privacyDesc": "பதிவேற்றப்பட்ட படங்கள் தற்காலிக நினைவகத்தில் செயலாக்கப்பட்டு உடனே அழிக்கப்படும்.",
+    "readyBadge": "பகுப்பாய்விற்கு தயார்",
+    "emptyTitle": "உங்கள் பகுப்பாய்வு அறிக்கை & பாதுகாப்பு சோதனை இங்கே தோன்றும்",
+    "emptySubtitle": "இடதுபுறம் மருந்துச்சீட்டு அல்லது ஆய்வக அறிக்கையை ஸ்கேன் செய்யவும்—அல்லது கீழே உள்ள டெமோவை முயற்சிக்கவும்.",
+    "cap1Title": "கையெழுத்து → ஜெனரிக் மருந்து",
+    "cap1Desc": "மருந்துச்சீட்டு சுருக்கங்கள் (OD, BD, AC, PC) மற்றும் பிராண்ட் பெயர்களை சரியான ஜெனரிக் மருந்தாக மாற்றும்.",
+    "cap2Title": "பாதுகாப்பு கவசம் (Safety Shield)",
+    "cap2Desc": "மருத்துவ விதிகள் & OpenFDA சோதனைகள் Warfarin + Ibuprofen போன்ற ஆபத்தான மோதல்களை கண்டறியும்.",
+    "cap3Title": "12 இந்திய மொழிகள் + குரல்",
+    "cap3Desc": "மருந்து அட்டவணையை படிக்கவும் அல்லது தமிழ், இந்தி உள்ளிட்ட உங்கள் மொழியில் குரலில் கேட்கவும்.",
+    "quickPreview": "விரைவு முன்னோட்டம்:",
+    "tryDrugDemo": "மருந்து மோதல் டெமோ",
+    "tryLabDemo": "இரத்த பரிசோதனை டெமோ",
+    "analyzingTitle": "மருத்துவ ஆவணம் பகுப்பாய்வு செய்யப்படுகிறது…",
+    "analyzingDesc": "கையெழுத்து படித்தல், RxNorm & OpenFDA பாதுகாப்பு சோதனை மற்றும் குரல் சுருக்கம் தயாராகிறது",
+    "step1": "1. விஷன் OCR",
+    "step2": "2. பாதுகாப்பு விதிகள்",
+    "step3": "3. பிராந்திய குரல்",
+    "errorTitle": "ஸ்கேன் முடிக்க முடியவில்லை",
+    "invalidFile": "சரியான படக் கோப்பைத் தேர்ந்தெடுக்கவும் (JPG, PNG, அல்லது WebP).",
+    "photoPurged": "படம் அழிக்கப்பட்டது",
+    "printBtn": "அச்சிடு",
+    "clearBtn": "அழி",
+    "voiceHeading": "பிராந்திய குரல் வழிகாட்டல்",
+    "voiceSub": "நீங்கள் தேர்ந்தெடுத்த மொழியில் கேட்கவும்",
+    "playVoice": "குரல் சுருக்கத்தைக் கேளுங்கள்",
+    "stopAudio": "ஒலியை நிறுத்து",
+    "listenAlert": "எச்சரிக்கை கேள்",
+    "stopVoice": "குரலை நிறுத்து",
+    "critTitle": "தீவிர மருந்து மோதல் கண்டறியப்பட்டது",
+    "modTitle": "மிதமான மருந்து எதிர்வினை",
+    "safeTitle": "பாதுகாப்பு கவசம்: மோதல்கள் இல்லை",
+    "sevCritical": "தீவிரம்",
+    "sevModerate": "மிதமானது",
+    "sevSafe": "பாதுகாப்பானது",
+    "shieldSub": "RxNorm + மருத்துவ DDI விதிகள் & OpenFDA மூலம் சரிபார்க்கப்பட்டது",
+    "safeBody": "இந்த மருந்துகளுக்கு இடையே தீவிர மோதல்கள் எதுவும் இல்லை. மருத்துவர் அல்லது மருந்தாளரிடம் அளவை உறுதிப்படுத்தவும்.",
+    "riskSuffix": "அபாயம்",
+    "recAction": "பரிந்துரைக்கப்பட்ட நடவடிக்கை:",
+    "sourceLabel": "ஆதாரம்:",
+    "decodedMeds": "கண்டறியப்பட்ட மருந்துகள்",
+    "medsSub": "பிராண்ட் → ஜெனரிக் & நேர அட்டவணை",
+    "saveAlarms": "ஃபோன் அலாரம் (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS நினைவூட்டல்",
+    "rxLine": "Rx வரி:",
+    "confidence": "துல்லியம்",
+    "lowConfRx": "கையெழுத்து தெளிவு குறைவு — எடுப்பதற்கு முன் மருந்தாளரிடம் சரிபார்க்கவும்.",
+    "morning": "காலை",
+    "afternoon": "மதியம்",
+    "night": "இரவு",
+    "beforeFood": "உணவுக்கு முன்",
+    "afterFood": "உணவுக்கு பின்",
+    "anytime": "எப்போதும்",
+    "takeDose": "மருந்து எடுக்கவும்",
+    "notScheduled": "திட்டமிடப்படவில்லை",
+    "durationLabel": "கால அளவு:",
+    "daysUnit": "நாட்கள்",
+    "labSummaryTitle": "எளிய மொழி ஆய்வக சுருக்கம்",
+    "biomarkersDecoded": "பரிசோதனைகள் பகுப்பாய்வு",
+    "nextStepLabel": "அடுத்த நடவடிக்கை:",
+    "low": "குறைவு",
+    "normal": "சாதாரணம்",
+    "high": "அதிகம்",
+    "critical": "தீவிரம்",
+    "lowConfLab": "ஸ்கேன் தெளிவு குறைவு — அச்சிடப்பட்ட அறிக்கையுடன் சரிபார்க்கவும்.",
+    "camTitle": "நேரடி ஆவண ஸ்கேனர்",
+    "camSub": "படம் RAM-ல் செயலாக்கப்பட்டு உடனே அழிக்கப்படும்",
+    "flipCam": "திருப்பு",
+    "chooseDevice": "சாதனத்திலிருந்து படம் தேர்வு",
+    "initCam": "கேமரா தொடங்குகிறது…",
+    "alignGuide": "சட்டத்திற்குள் ஆவணத்தை நேராக வைக்கவும்",
+    "captureDecode": "படம் எடுத்து பகுப்பாய்வு செய்",
+    "camUnsupported": "இந்த உலாவியில் நேரடி கேமரா ஆதரவு இல்லை. புகைப்படம் பதிவேற்றவும்.",
+    "camBlocked": "கேமரா அனுமதி தடுக்கப்பட்டுள்ளது. அனுமதி வழங்கவும் அல்லது பதிவேற்றவும்.",
+    "remTitle": "1-தட்டு மருந்து நினைவூட்டல்கள்",
+    "remSub": "உங்கள் அட்டவணைக்கான தினசரி எச்சரிக்கைகள்",
+    "remScheduled": "தினசரி நினைவூட்டல்கள் அமைக்கப்பட்டன",
+    "sessionId": "அமர்வு ஐடி:",
+    "doneBtn": "முடிந்தது",
+    "mobileLabel": "மொபைல் எண் (நாட்டின் குறியீட்டுடன்)",
+    "scheduling": "அமைக்கப்படுகிறது...",
+    "activateRem": "தினசரி நினைவூட்டல்களை இயக்கு",
+    "orDownloadIcs": "அல்லது இலவச காலண்டர் அலாரம் பதிவிறக்கவும் (.ics)",
+    "disclaimerTitle": "மருத்துவ அறிவிப்பு:",
+    "disclaimerBody": "தகவல் உதவிக்கு மட்டுமே — அனைத்து மருந்துகள், அளவுகள் மற்றும் ஆய்வக முடிவுகளை மருத்துவர் அல்லது மருந்தாளரிடம் உறுதிப்படுத்தவும்."
+  },
+  "gu": {
+    "appSubtitle": "બહુભાષી પ્રિસ્ક્રિપ્શન અને લેબ સહાયક",
+    "zeroStorage": "ઝીરો-સ્ટોરેજ ગોપનીયતા",
+    "largerText": "A+ મોટા અક્ષરો",
+    "normalText": "A− સામાન્ય",
+    "tabAuto": "ઓટો ઓળખ",
+    "tabRx": "પ્રિસ્ક્રિપ્શન",
+    "tabLab": "લેબ રિપોર્ટ",
+    "scanTitle": "પ્રિસ્ક્રિપ્શન અથવા બ્લડ ટેસ્ટ રિપોર્ટ સ્કેન કરો",
+    "scanSubtitle": "હાથે લખેલા પ્રિસ્ક્રિપ્શન અને પ્રિન્ટેડ લેબ રિપોર્ટ પર કામ કરે છે",
+    "openCamera": "કેમેરા ખોલો",
+    "uploadPhoto": "ફોટો અપલોડ કરો",
+    "dragDrop": "અથવા JPG / PNG ફોટો અહીં ખેંચીને મૂકો",
+    "demoHeader": "1-ક્લિક ડેમો નમૂનાઓ",
+    "noPhotoNeeded": "ફોટો જરૂરી નથી",
+    "sampleRxTitle": "નમૂના Rx: Warf + Brufen ટકરાવ",
+    "sampleRxSub": "ગંભીર બ્લીડિંગ સેફ્ટી શીલ્ડ એલર્ટ જુઓ",
+    "sampleLabTitle": "નમૂના લેબ: HbA1c 8.4% રિપોર્ટ",
+    "sampleLabSub": "સરળ રેન્જ બાર + આગળનું પગલું",
+    "privacyTitle": "અસ્થાયી ગોપનીયતા:",
+    "privacyDesc": "અપલોડ કરેલા ફોટા અસ્થાયી મેમરીમાં પ્રોસેસ થાય છે અને વિશ્લેષણ પછી તરત દૂર થઈ જાય છે.",
+    "readyBadge": "ડીકોડ માટે તૈયાર",
+    "emptyTitle": "તમારો ડીકોડ કરેલો રિપોર્ટ અને સુરક્ષા તપાસ અહીં દેખાશે",
+    "emptySubtitle": "ડાબી બાજુથી પ્રિસ્ક્રિપ્શન કે લેબ રિપોર્ટ સ્કેન કરો—અથવા નીચેના ડેમો અજમાવો.",
+    "cap1Title": "હસ્તાક્ષર → જેનેરિક સોલ્ટ",
+    "cap1Desc": "પ્રિસ્ક્રિપ્શનના સંકેતો (OD, BD, AC, PC) અને બ્રાન્ડ નામને સાચા જેનેરિક સોલ્ટમાં ફેરવે છે.",
+    "cap2Title": "ઝીરો-હેલ્યુસિનેશન સેફ્ટી શીલ્ડ",
+    "cap2Desc": "ક્લિનિકલ નિયમો અને OpenFDA તપાસ Warfarin + Ibuprofen જેવા જોખમી ટકરાવ પકડે છે.",
+    "cap3Title": "12 ભારતીય ભાષાઓ + અવાજ",
+    "cap3Desc": "દવાનો સમયપત્રક વાંચો અથવા ગુજરાતી, હિન્દી સહિત તમારી ભાષામાં અવાજ સાંભળો.",
+    "quickPreview": "ઝડપી જુઓ:",
+    "tryDrugDemo": "દવા ટકરાવ ડેમો",
+    "tryLabDemo": "બ્લડ ટેસ્ટ ડેમો",
+    "analyzingTitle": "મેડિકલ દસ્તાવેજનું વિશ્લેષણ ચાલુ છે…",
+    "analyzingDesc": "હસ્તાક્ષર વાંચન, RxNorm અને OpenFDA સુરક્ષા તપાસ અને વોઇસ સારાંશ તૈયાર થાય છે",
+    "step1": "1. વિઝન OCR",
+    "step2": "2. સુરક્ષા નિયમો",
+    "step3": "3. પ્રાદેશિક અવાજ",
+    "errorTitle": "સ્કેન પૂર્ણ થઈ શક્યો નહીં",
+    "invalidFile": "કૃપા કરીને માન્ય છબી ફાઇલ પસંદ કરો (JPG, PNG, અથવા WebP).",
+    "photoPurged": "ફોટો દૂર થયો",
+    "printBtn": "પ્રિન્ટ",
+    "clearBtn": "સાફ કરો",
+    "voiceHeading": "પ્રાદેશિક વોઇસ માર્ગદર્શન",
+    "voiceSub": "તમારી પસંદ કરેલી ભાષામાં સાંભળો",
+    "playVoice": "વોઇસ સારાંશ સાંભળો",
+    "stopAudio": "ઓડિયો બંધ કરો",
+    "listenAlert": "એલર્ટ સાંભળો",
+    "stopVoice": "અવાજ બંધ કરો",
+    "critTitle": "ગંભીર દવા ટકરાવ મળ્યો",
+    "modTitle": "મધ્યમ દવા પ્રતિક્રિયા",
+    "safeTitle": "સેફ્ટી શીલ્ડ: કોઈ ટકરાવ નથી",
+    "sevCritical": "ગંભીર",
+    "sevModerate": "મધ્યમ",
+    "sevSafe": "સુરક્ષિત",
+    "shieldSub": "RxNorm + ક્લિનિકલ DDI નિયમો અને OpenFDA દ્વારા ચકાસાયેલ",
+    "safeBody": "આ દવાઓ વચ્ચે કોઈ ગંભીર ટકરાવ મળ્યો નથી. હંમેશા ડૉક્ટર કે ફાર્માસિસ્ટ સાથે ડોઝની ખાતરી કરો.",
+    "riskSuffix": "જોખમ",
+    "recAction": "ભલામણ કરેલ પગલું:",
+    "sourceLabel": "સ્રોત:",
+    "decodedMeds": "ઓળખાયેલી દવાઓ",
+    "medsSub": "બ્રાન્ડ → જેનેરિક સોલ્ટ અને સમયપત્રક",
+    "saveAlarms": "ફોન એલાર્મ (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS રિમાઇન્ડર",
+    "rxLine": "Rx લાઇન:",
+    "confidence": "ચોકસાઈ",
+    "lowConfRx": "હસ્તાક્ષર અસ્પષ્ટ છે — લેતા પહેલા ફાર્માસિસ્ટ સાથે જરૂર ચકાસો.",
+    "morning": "સવાર",
+    "afternoon": "બપોર",
+    "night": "રાત",
+    "beforeFood": "જમ્યા પહેલાં",
+    "afterFood": "જમ્યા પછી",
+    "anytime": "કોઈપણ સમયે",
+    "takeDose": "ડોઝ લો",
+    "notScheduled": "નિર્ધારિત નથી",
+    "durationLabel": "અવધિ:",
+    "daysUnit": "દિવસ",
+    "labSummaryTitle": "સરળ ભાષામાં લેબ સારાંશ",
+    "biomarkersDecoded": "પરીક્ષણો ડીકોડ થયા",
+    "nextStepLabel": "આગળનું પગલું:",
+    "low": "ઓછું",
+    "normal": "સામાન્ય",
+    "high": "વધુ",
+    "critical": "ગંભીર",
+    "lowConfLab": "સ્કેન ચોકસાઈ ઓછી છે — પ્રિન્ટેડ રિપોર્ટ સાથે આંકડો ચકાસો.",
+    "camTitle": "લાઇવ દસ્તાવેજ સ્કેનર",
+    "camSub": "ફોટો RAM માં પ્રોસેસ થઈને તરત દૂર થાય છે",
+    "flipCam": "ફેરવો",
+    "chooseDevice": "ડિવાઇસમાંથી ફોટો પસંદ કરો",
+    "initCam": "કેમેરા શરૂ થઈ રહ્યો છે…",
+    "alignGuide": "ફ્રેમની અંદર દસ્તાવેજ સીધો રાખો",
+    "captureDecode": "ફોટો પાડો અને ડીકોડ કરો",
+    "camUnsupported": "આ બ્રાઉઝરમાં લાઇવ કેમેરા સપોર્ટેડ નથી. ફોટો અપલોડ વાપરો.",
+    "camBlocked": "કેમેરા પરવાનગી બંધ છે. બ્રાઉઝરમાં પરવાનગી આપો અથવા ફોટો અપલોડ કરો.",
+    "remTitle": "1-ટેપ ડોઝ રિમાઇન્ડર",
+    "remSub": "તમારા સમયપત્રક માટે દૈનિક એલર્ટ",
+    "remScheduled": "દૈનિક રિમાઇન્ડર સેટ થયા",
+    "sessionId": "સેશન આઈડી:",
+    "doneBtn": "પૂર્ણ",
+    "mobileLabel": "મોબાઇલ નંબર (કન્ટ્રી કોડ સાથે)",
+    "scheduling": "સેટ થઈ રહ્યું છે...",
+    "activateRem": "દૈનિક રિમાઇન્ડર ચાલુ કરો",
+    "orDownloadIcs": "અથવા ફ્રી ફોન કેલેન્ડર એલાર્મ ડાઉનલોડ કરો (.ics)",
+    "disclaimerTitle": "તબીબી સૂચના:",
+    "disclaimerBody": "માત્ર માહિતી સહાય માટે — તમામ દવાઓ, ડોઝ અને લેબ પરિણામોની ખાતરી ડૉક્ટર અથવા ફાર્માસિસ્ટ સાથે કરો."
+  },
+  "kn": {
+    "appSubtitle": "ಬಹುಭಾಷಾ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಮತ್ತು ಲ್ಯಾಬ್ ಸಹಾಯಕ",
+    "zeroStorage": "ಜೀರೋ-ಸ್ಟೋರೇಜ್ ಗೌಪ್ಯತೆ",
+    "largerText": "A+ ದೊಡ್ಡ ಅಕ್ಷರ",
+    "normalText": "A− ಸಾಮಾನ್ಯ",
+    "tabAuto": "ಸ್ವಯಂ ಗುರುತು",
+    "tabRx": "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್",
+    "tabLab": "ಲ್ಯಾಬ್ ವರದಿ",
+    "scanTitle": "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಅಥವಾ ರಕ್ತ ಪರೀಕ್ಷೆ ವರದಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
+    "scanSubtitle": "ಕೈಬರಹದ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಮತ್ತು ಪ್ರಿಂಟೆಡ್ ಲ್ಯಾಬ್ ವರದಿಗಳಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ",
+    "openCamera": "ಕ್ಯಾಮೆರಾ ತೆರೆಯಿರಿ",
+    "uploadPhoto": "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+    "dragDrop": "ಅಥವಾ JPG / PNG ಚಿತ್ರವನ್ನು ಇಲ್ಲಿ ಎಳೆದು ಬಿಡಿ",
+    "demoHeader": "1-ಕ್ಲಿಕ್ ಡೆಮೊ ಮಾದರಿಗಳು",
+    "noPhotoNeeded": "ಫೋಟೋ ಅಗತ್ಯವಿಲ್ಲ",
+    "sampleRxTitle": "ಮಾದರಿ Rx: Warf + Brufen ಘರ್ಷಣೆ",
+    "sampleRxSub": "ತೀವ್ರ ರಕ್ತಸ್ರಾವ ಸುರಕ್ಷತಾ ಎಚ್ಚರಿಕೆ ನೋಡಿ",
+    "sampleLabTitle": "ಮಾದರಿ ಲ್ಯಾಬ್: HbA1c 8.4% ವರದಿ",
+    "sampleLabSub": "ಸುಲಭ ರೇಂಜ್ ಬಾರ್ + ಮುಂದಿನ ಕ್ರಮ",
+    "privacyTitle": "ತಾತ್ಕಾಲಿಕ ಗೌಪ್ಯತೆ:",
+    "privacyDesc": "ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಫೋಟೋಗಳು ತಾತ್ಕಾಲಿಕ ಮೆಮೊರಿಯಲ್ಲಿ ವಿಶ್ಲೇಷಣೆಯಾಗಿ ತಕ್ಷಣ ಅಳಿಸಲ್ಪಡುತ್ತವೆ.",
+    "readyBadge": "ಡೀಕೋಡ್‌ಗೆ ಸಿದ್ಧ",
+    "emptyTitle": "ನಿಮ್ಮ ಡೀಕೋಡ್ ವರದಿ ಮತ್ತು ಸುರಕ್ಷತಾ ಪರಿಶೀಲನೆ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ",
+    "emptySubtitle": "ಎಡಭಾಗದಲ್ಲಿ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಅಥವಾ ಲ್ಯಾಬ್ ವರದಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ—ಅಥವಾ ಕೆಳಗಿನ ಡೆಮೊ ಪ್ರಯತ್ನಿಸಿ.",
+    "cap1Title": "ಕೈಬರಹ → ಜೆನೆರಿಕ್ ಸಾಲ್ಟ್",
+    "cap1Desc": "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಸಂಕೇತಗಳು (OD, BD, AC, PC) ಮತ್ತು ಬ್ರಾಂಡ್ ಹೆಸರುಗಳನ್ನು ಜೆನೆರಿಕ್ ಸಾಲ್ಟ್‌ಗೆ ಪರಿವರ್ತಿಸುತ್ತದೆ.",
+    "cap2Title": "ಸುರಕ್ಷತಾ ಕವಚ (Safety Shield)",
+    "cap2Desc": "ಕ್ಲಿನಿಕಲ್ ನಿಯಮಗಳು ಮತ್ತು OpenFDA ಪರಿಶೀಲನೆ Warfarin + Ibuprofen ನಂತಹ ಅಪಾಯಕಾರಿ ಘರ್ಷಣೆಗಳನ್ನು ಗುರುತಿಸುತ್ತದೆ.",
+    "cap3Title": "12 ಭಾರತೀಯ ಭಾಷೆಗಳು + ಧ್ವನಿ",
+    "cap3Desc": "ಔಷಧ ವೇಳಾಪಟ್ಟಿ ಓದಿ ಅಥವಾ ಕನ್ನಡ, ಹಿಂದಿ ಸೇರಿದಂತೆ ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ ಕೇಳಿ.",
+    "quickPreview": "ತ್ವರಿತ ಪೂರ್ವವೀಕ್ಷಣೆ:",
+    "tryDrugDemo": "ಔಷಧ ಘರ್ಷಣೆ ಡೆಮೊ",
+    "tryLabDemo": "ರಕ್ತ ಪರೀಕ್ಷೆ ಡೆಮೊ",
+    "analyzingTitle": "ವೈದ್ಯಕೀಯ ದಾಖಲೆ ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ…",
+    "analyzingDesc": "ಕೈಬರಹ ಓದುವಿಕೆ, RxNorm ಮತ್ತು OpenFDA ಸುರಕ್ಷತಾ ಪರಿಶೀಲನೆ ಹಾಗೂ ಧ್ವನಿ ಸಾರಾಂಶ ಸಿದ್ಧವಾಗುತ್ತಿದೆ",
+    "step1": "1. ವಿಷನ್ OCR",
+    "step2": "2. ಸುರಕ್ಷತಾ ನಿಯಮಗಳು",
+    "step3": "3. ಪ್ರಾದೇಶಿಕ ಧ್ವನಿ",
+    "errorTitle": "ಸ್ಕ್ಯಾನ್ ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ",
+    "invalidFile": "ದಯವಿಟ್ಟು ಮಾನ್ಯ ಚಿತ್ರ ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ (JPG, PNG, ಅಥವಾ WebP).",
+    "photoPurged": "ಫೋಟೋ ಅಳಿಸಲಾಗಿದೆ",
+    "printBtn": "ಪ್ರಿಂಟ್",
+    "clearBtn": "ತೆರವುಗೊಳಿಸಿ",
+    "voiceHeading": "ಪ್ರಾದೇಶಿಕ ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ",
+    "voiceSub": "ನಿಮ್ಮ ಆಯ್ಕೆಯ ಭಾಷೆಯಲ್ಲಿ ಕೇಳಿ",
+    "playVoice": "ಧ್ವನಿ ಸಾರಾಂಶ ಕೇಳಿ",
+    "stopAudio": "ಆಡಿಯೋ ನಿಲ್ಲಿಸಿ",
+    "listenAlert": "ಎಚ್ಚರಿಕೆ ಕೇಳಿ",
+    "stopVoice": "ಧ್ವನಿ ನಿಲ್ಲಿಸಿ",
+    "critTitle": "ತೀವ್ರ ಔಷಧ ಘರ್ಷಣೆ ಪತ್ತೆಯಾಗಿದೆ",
+    "modTitle": "ಮಧ್ಯಮ ಔಷಧ ಪ್ರತಿಕ್ರಿಯೆ",
+    "safeTitle": "ಸುರಕ್ಷತಾ ಕವಚ: ಯಾವುದೇ ಘರ್ಷಣೆ ಇಲ್ಲ",
+    "sevCritical": "ತೀವ್ರ",
+    "sevModerate": "ಮಧ್ಯಮ",
+    "sevSafe": "ಸುರಕ್ಷಿತ",
+    "shieldSub": "RxNorm + ಕ್ಲಿನಿಕಲ್ DDI ನಿಯಮಗಳು & OpenFDA ಮೂಲಕ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+    "safeBody": "ಈ ಔಷಧಗಳ ನಡುವೆ ಯಾವುದೇ ತೀವ್ರ ಘರ್ಷಣೆ ಕಂಡುಬಂದಿಲ್ಲ. ವೈದ್ಯರು ಅಥವಾ ಫಾರ್ಮಸಿಸ್ಟ್ ಬಳಿ ಡೋಸ್ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
+    "riskSuffix": "ಅಪಾಯ",
+    "recAction": "ಶಿಫಾರಸು ಮಾಡಿದ ಕ್ರಮ:",
+    "sourceLabel": "ಮೂಲ:",
+    "decodedMeds": "ಗುರುತಿಸಿದ ಔಷಧಗಳು",
+    "medsSub": "ಬ್ರಾಂಡ್ → ಜೆನೆರಿಕ್ ಸಾಲ್ಟ್ ಮತ್ತು ವೇಳಾಪಟ್ಟಿ",
+    "saveAlarms": "ಫೋನ್ ಅಲಾರಂ (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS ಜ್ಞಾಪನೆ",
+    "rxLine": "Rx ಸಾಲು:",
+    "confidence": "ನಿಖರತೆ",
+    "lowConfRx": "ಕೈಬರಹ ಸ್ಪಷ್ಟತೆ ಕಡಿಮೆ ಇದೆ — ಸೇವಿಸುವ ಮೊದಲು ಫಾರ್ಮಸಿಸ್ಟ್ ಬಳಿ ದೃಢೀಕರಿಸಿ.",
+    "morning": "ಬೆಳಿಗ್ಗೆ",
+    "afternoon": "ಮಧ್ಯಾಹ್ನ",
+    "night": "ರಾತ್ರಿ",
+    "beforeFood": "ಊಟದ ಮೊದಲು",
+    "afterFood": "ಊಟದ ನಂತರ",
+    "anytime": "ಯಾವಾಗಲಾದರೂ",
+    "takeDose": "ಡೋಸ್ ತೆಗೆದುಕೊಳ್ಳಿ",
+    "notScheduled": "ನಿಗದಿಯಾಗಿಲ್ಲ",
+    "durationLabel": "ಅವಧಿ:",
+    "daysUnit": "ದಿನಗಳು",
+    "labSummaryTitle": "ಸರಳ ಭಾಷೆಯ ಲ್ಯಾಬ್ ಸಾರಾಂಶ",
+    "biomarkersDecoded": "ಪರೀಕ್ಷೆಗಳು ಡೀಕೋಡ್ ಆಗಿವೆ",
+    "nextStepLabel": "ಮುಂದಿನ ಕ್ರಮ:",
+    "low": "ಕಡಿಮೆ",
+    "normal": "ಸಾಮಾನ್ಯ",
+    "high": "ಹೆಚ್ಚು",
+    "critical": "ತೀವ್ರ",
+    "lowConfLab": "ಸ್ಕ್ಯಾನ್ ನಿಖರತೆ ಕಡಿಮೆ — ಪ್ರಿಂಟೆಡ್ ವರದಿಯೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ.",
+    "camTitle": "ಲೈವ್ ಡಾಕ್ಯುಮೆಂಟ್ ಸ್ಕ್ಯಾನರ್",
+    "camSub": "ಫೋಟೋ RAM ನಲ್ಲಿ ಪ್ರಕ್ರಿಯೆಗೊಂಡು ತಕ್ಷಣ ಅಳಿಸಲ್ಪಡುತ್ತದೆ",
+    "flipCam": "ತಿರುಗಿಸಿ",
+    "chooseDevice": "ಸಾಧನದಿಂದ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ",
+    "initCam": "ಕ್ಯಾಮೆರಾ ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ…",
+    "alignGuide": "ಫ್ರೇಮ್ ಒಳಗೆ ದಾಖಲೆಯನ್ನು ಸರಿಯಾಗಿ ಹಿಡಿಯಿರಿ",
+    "captureDecode": "ಫೋಟೋ ತೆಗೆದು ಡೀಕೋಡ್ ಮಾಡಿ",
+    "camUnsupported": "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲೈವ್ ಕ್ಯಾಮೆರಾ ಬೆಂಬಲವಿಲ್ಲ. ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಬಳಸಿ.",
+    "camBlocked": "ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ಅನುಮತಿ ನೀಡಿ ಅಥವಾ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+    "remTitle": "1-ಟ್ಯಾಪ್ ಡೋಸ್ ಜ್ಞಾಪನೆಗಳು",
+    "remSub": "ನಿಮ್ಮ ವೇಳಾಪಟ್ಟಿಗೆ ದೈನಂದಿನ ಎಚ್ಚರಿಕೆಗಳು",
+    "remScheduled": "ದೈನಂದಿನ ಜ್ಞಾಪನೆಗಳು ನಿಗದಿಯಾಗಿವೆ",
+    "sessionId": "ಸೆಷನ್ ಐಡಿ:",
+    "doneBtn": "ಮುಗಿಯಿತು",
+    "mobileLabel": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (ದೇಶದ ಕೋಡ್ ಸಹಿತ)",
+    "scheduling": "ನಿಗದಿಪಡಿಸಲಾಗುತ್ತಿದೆ...",
+    "activateRem": "ದೈನಂದಿನ ಜ್ಞಾಪನೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ",
+    "orDownloadIcs": "ಅಥವಾ ಉಚಿತ ಫೋನ್ ಕ್ಯಾಲೆಂಡರ್ ಅಲಾರಂ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (.ics)",
+    "disclaimerTitle": "ವೈದ್ಯಕೀಯ ಸೂಚನೆ:",
+    "disclaimerBody": "ಮಾಹಿತಿ ಸಹಾಯಕ್ಕಾಗಿ ಮಾತ್ರ — ಎಲ್ಲಾ ಔಷಧಗಳು, ಡೋಸ್ ಮತ್ತು ಲ್ಯಾಬ್ ಫಲಿತಾಂಶಗಳನ್ನು ವೈದ್ಯರು ಅಥವಾ ಫಾರ್ಮಸಿಸ್ಟ್ ಬಳಿ ದೃಢೀಕರಿಸಿ."
+  },
+  "ml": {
+    "appSubtitle": "ബഹുഭാഷാ കുറിപ്പടി & ലാബ് സഹായി",
+    "zeroStorage": "സീറോ-സ്റ്റോറേജ് സ്വകാര്യത",
+    "largerText": "A+ വലിയ അക്ഷരം",
+    "normalText": "A− സാധാരണം",
+    "tabAuto": "ഓട്ടോ തിരിച്ചറിയൽ",
+    "tabRx": "കുറിപ്പടി",
+    "tabLab": "ലാബ് റിപ്പോർട്ട്",
+    "scanTitle": "കുറിപ്പടി അല്ലെങ്കിൽ രക്തപരിശോധനാ റിപ്പോർട്ട് സ്കാൻ ചെയ്യുക",
+    "scanSubtitle": "കൈയ്യെഴുത്ത് കുറിപ്പടികളിലും പ്രിന്റഡ് ലാബ് റിപ്പോർട്ടുകളിലും പ്രവർത്തിക്കുന്നു",
+    "openCamera": "ക്യാമറ തുറക്കുക",
+    "uploadPhoto": "ഫോട്ടോ അപ്‌ലോഡ്",
+    "dragDrop": "അല്ലെങ്കിൽ JPG / PNG ചിത്രം ഇവിടെ ഡ്രാഗ് ചെയ്യുക",
+    "demoHeader": "1-ക്ലിക്ക് ഡെമോ മാതൃകകൾ",
+    "noPhotoNeeded": "ഫോട്ടോ ആവശ്യമില്ല",
+    "sampleRxTitle": "മാതൃക Rx: Warf + Brufen ഇടപെടൽ",
+    "sampleRxSub": "ഗുരുതര രക്തസ്രാവ സുരക്ഷാ മുന്നറിയിപ്പ് കാണുക",
+    "sampleLabTitle": "മാതൃക ലാബ്: HbA1c 8.4% റിപ്പോർട്ട്",
+    "sampleLabSub": "എളുപ്പമുള്ള റേഞ്ച് ബാർ + അടുത്ത നടപടി",
+    "privacyTitle": "താൽക്കാലിക സ്വകാര്യത:",
+    "privacyDesc": "അപ്‌ലോഡ് ചെയ്യുന്ന ഫോട്ടോകൾ താൽക്കാലിക മെമ്മറിയിൽ പ്രോസസ്സ് ചെയ്ത് ഉടൻ തന്നെ മായ്ച്ചുകളയും.",
+    "readyBadge": "ഡീകോഡ് ചെയ്യാൻ തയ്യാർ",
+    "emptyTitle": "നിങ്ങളുടെ ഡീകോഡ് ചെയ്ത റിപ്പോർട്ടും സുരക്ഷാ പരിശോധനയും ഇവിടെ കാണാം",
+    "emptySubtitle": "ഇടതുവശത്ത് കുറിപ്പടി അല്ലെങ്കിൽ ലാബ് റിപ്പോർട്ട് സ്കാൻ ചെയ്യുക—അല്ലെങ്കിൽ താഴെയുള്ള ഡെമോ പരീക്ഷിക്കുക.",
+    "cap1Title": "കൈയ്യെഴുത്ത് → ജനറിക് മരുന്ന്",
+    "cap1Desc": "കുറിപ്പടിയിലെ ചുരുക്കപ്പേരുകളും (OD, BD, AC, PC) ബ്രാൻഡ് പേരുകളും ശരിയായ ജനറിക് മരുന്നായി മാറ്റുന്നു.",
+    "cap2Title": "സേഫ്റ്റി ഷീൽഡ് സുരക്ഷാ പരിശോധന",
+    "cap2Desc": "ക്ലിനിക്കൽ നിയമങ്ങളും OpenFDA പരിശോധനയും Warfarin + Ibuprofen പോലുള്ള അപകടങ്ങൾ കണ്ടെത്തുന്നു.",
+    "cap3Title": "12 ഇന്ത്യൻ ഭാഷകൾ + ശബ്ദം",
+    "cap3Desc": "മരുന്നുകളുടെ സമയക്രമം വായിക്കുകയോ മലയാളം, ഹിന്ദി തുടങ്ങിയ ഭാഷകളിൽ ശബ്ദമായി കേൾക്കുകയോ ചെയ്യാം.",
+    "quickPreview": "വേഗത്തിൽ കാണുക:",
+    "tryDrugDemo": "മരുന്ന് ഇടപെടൽ ഡെമോ",
+    "tryLabDemo": "രക്തപരിശോധന ഡെമോ",
+    "analyzingTitle": "മെഡിക്കൽ രേഖ വിശകലനം ചെയ്യുന്നു…",
+    "analyzingDesc": "കൈയ്യെഴുത്ത് വായിക്കുന്നു, RxNorm & OpenFDA സുരക്ഷാ പരിശോധനയും ശബ്ദ സംഗ്രഹവും തയ്യാറാക്കുന്നു",
+    "step1": "1. വിഷൻ OCR",
+    "step2": "2. സുരക്ഷാ നിയമങ്ങൾ",
+    "step3": "3. പ്രാദേശിക ശബ്ദം",
+    "errorTitle": "സ്കാൻ പൂർത്തിയാക്കാനായില്ല",
+    "invalidFile": "ദയവായി ശരിയായ ചിത്രം തിരഞ്ഞെടുക്കുക (JPG, PNG, അല്ലെങ്കിൽ WebP).",
+    "photoPurged": "ഫോട്ടോ മായ്ച്ചു",
+    "printBtn": "പ്രിന്റ്",
+    "clearBtn": "മായ്ക്കുക",
+    "voiceHeading": "പ്രാദേശിക ശബ്ദ മാർഗ്ഗനിർദ്ദേശം",
+    "voiceSub": "നിങ്ങൾ തിരഞ്ഞെടുത്ത ഭാഷയിൽ കേൾക്കുക",
+    "playVoice": "ശബ്ദ സംഗ്രഹം കേൾക്കുക",
+    "stopAudio": "ഓഡിയോ നിർത്തുക",
+    "listenAlert": "മുന്നറിയിപ്പ് കേൾക്കുക",
+    "stopVoice": "ശബ്ദം നിർത്തുക",
+    "critTitle": "ഗുരുതരമായ മരുന്ന് ഇടപെടൽ കണ്ടെത്തി",
+    "modTitle": "മിതമായ മരുന്ന് ഇടപെടൽ",
+    "safeTitle": "സേഫ്റ്റി ഷീൽഡ്: പ്രശ്നങ്ങളൊന്നുമില്ല",
+    "sevCritical": "ഗുരുതരം",
+    "sevModerate": "മിതമായത്",
+    "sevSafe": "സുരക്ഷിതം",
+    "shieldSub": "RxNorm + ക്ലിനിക്കൽ DDI നിയമങ്ങളും OpenFDA യും വഴി പരിശോധിച്ചു",
+    "safeBody": "ഈ മരുന്നുകൾ തമ്മിൽ അറിയപ്പെടുന്ന ഗുരുതര ഇടപെടലുകളില്ല. എപ്പോഴും ഡോക്ടറുമായോ ഫാർമസിസ്റ്റുമായോ അളവ് ഉറപ്പാക്കുക.",
+    "riskSuffix": "അപകടസാധ്യത",
+    "recAction": "ശുപാർശ ചെയ്യുന്ന നടപടി:",
+    "sourceLabel": "ഉറവിടം:",
+    "decodedMeds": "കണ്ടെത്തിയ മരുന്നുകൾ",
+    "medsSub": "ബ്രാൻഡ് → ജനറിക് മരുന്നും സമയക്രമവും",
+    "saveAlarms": "ഫോൺ അലാറം (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS ഓർമ്മപ്പെടുത്തൽ",
+    "rxLine": "Rx വരി:",
+    "confidence": "കൃത്യത",
+    "lowConfRx": "കൈയ്യെഴുത്ത് വ്യക്തത കുറവാണ് — കഴിക്കുന്നതിന് മുമ്പ് ഫാർമസിസ്റ്റുമായി ഉറപ്പാക്കുക.",
+    "morning": "രാവിലെ",
+    "afternoon": "ഉച്ചയ്ക്ക്",
+    "night": "രാത്രി",
+    "beforeFood": "ഭക്ഷണത്തിന് മുമ്പ്",
+    "afterFood": "ഭക്ഷണത്തിന് ശേഷം",
+    "anytime": "എപ്പോൾ വേണമെങ്കിലും",
+    "takeDose": "മരുന്ന് കഴിക്കുക",
+    "notScheduled": "നിശ്ചയിച്ചിട്ടില്ല",
+    "durationLabel": "കാലയളവ്:",
+    "daysUnit": "ദിവസം",
+    "labSummaryTitle": "ലളിതമായ ലാബ് സംഗ്രഹം",
+    "biomarkersDecoded": "പരിശോധനകൾ ഡീകോഡ് ചെയ്തു",
+    "nextStepLabel": "അടുത്ത നടപടി:",
+    "low": "കുറവ്",
+    "normal": "സാധാരണം",
+    "high": "കൂടുതൽ",
+    "critical": "ഗുരുതരം",
+    "lowConfLab": "സ്കാൻ വ്യക്തത കുറവാണ് — പ്രിന്റഡ് റിപ്പോർട്ടുമായി ഒത്തുനോക്കുക.",
+    "camTitle": "ലൈവ് ഡോക്യുമെന്റ് സ്കാനർ",
+    "camSub": "ഫോട്ടോ RAM-ൽ പ്രോസസ്സ് ചെയ്ത് ഉടൻ മായ്ക്കും",
+    "flipCam": "തിരിക്കുക",
+    "chooseDevice": "ഉപകരണത്തിൽ നിന്ന് ഫോട്ടോ തിരഞ്ഞെടുക്കുക",
+    "initCam": "ക്യാമറ തുടങ്ങുന്നു…",
+    "alignGuide": "ഫ്രെയിമിനുള്ളിൽ രേഖ നേരെ പിടിക്കുക",
+    "captureDecode": "ഫോട്ടോ എടുത്ത് ഡീകോഡ് ചെയ്യുക",
+    "camUnsupported": "ഈ ബ്രൗസറിൽ ലൈവ് ക്യാമറ ലഭ്യമല്ല. ഫോട്ടോ അപ്‌ലോഡ് ഉപയോഗിക്കുക.",
+    "camBlocked": "ക്യാമറ അനുമതി തടഞ്ഞിരിക്കുന്നു. അനുമതി നൽകുകയോ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുകയോ ചെയ്യുക.",
+    "remTitle": "1-ടാപ്പ് മരുന്ന് ഓർമ്മപ്പെടുത്തൽ",
+    "remSub": "നിങ്ങളുടെ സമയക്രമത്തിനുള്ള ദൈനംദിന അലേർട്ടുകൾ",
+    "remScheduled": "ദൈനംദിന ഓർമ്മപ്പെടുത്തലുകൾ സജ്ജമാക്കി",
+    "sessionId": "സെഷൻ ഐഡി:",
+    "doneBtn": "പൂർത്തിയായി",
+    "mobileLabel": "മൊബൈൽ നമ്പർ (കൺട്രി കോഡ് സഹിതം)",
+    "scheduling": "സജ്ജമാക്കുന്നു...",
+    "activateRem": "ദൈനംദിന ഓർമ്മപ്പെടുത്തലുകൾ തുടങ്ങുക",
+    "orDownloadIcs": "അല്ലെങ്കിൽ സൗജന്യ കലണ്ടർ അലാറം ഡൗൺലോഡ് ചെയ്യുക (.ics)",
+    "disclaimerTitle": "മെഡിക്കൽ അറിയിപ്പ്:",
+    "disclaimerBody": "വിവര സഹായത്തിന് മാത്രം — എല്ലാ മരുന്നുകളും അളവുകളും ലാബ് ഫലങ്ങളും ഡോക്ടറുമായോ ഫാർമസിസ്റ്റുമായോ ഉറപ്പാക്കുക."
+  },
+  "pa": {
+    "appSubtitle": "ਬਹੁ-ਭਾਸ਼ਾਈ ਪਰਚੀ ਅਤੇ ਲੈਬ ਸਹਾਇਕ",
+    "zeroStorage": "ਜ਼ੀਰੋ-ਸਟੋਰੇਜ ਗੋਪਨੀਯਤਾ",
+    "largerText": "A+ ਵੱਡਾ ਟੈਕਸਟ",
+    "normalText": "A− ਆਮ",
+    "tabAuto": "ਆਟੋ ਪਛਾਣ",
+    "tabRx": "ਦਵਾਈ ਪਰਚੀ",
+    "tabLab": "ਲੈਬ ਰਿਪੋਰਟ",
+    "scanTitle": "ਪਰਚੀ ਜਾਂ ਬਲੱਡ ਟੈਸਟ ਰਿਪੋਰਟ ਸਕੈਨ ਕਰੋ",
+    "scanSubtitle": "ਹੱਥ-ਲਿਖਤ ਪਰਚੀਆਂ ਅਤੇ ਪ੍ਰਿੰਟਡ ਲੈਬ ਰਿਪੋਰਟਾਂ 'ਤੇ ਕੰਮ ਕਰਦਾ ਹੈ",
+    "openCamera": "ਕੈਮਰਾ ਖੋਲ੍ਹੋ",
+    "uploadPhoto": "ਫ਼ੋਟੋ ਅਪਲੋਡ ਕਰੋ",
+    "dragDrop": "ਜਾਂ JPG / PNG ਫ਼ੋਟੋ ਇੱਥੇ ਖਿੱਚ ਕੇ ਛੱਡੋ",
+    "demoHeader": "1-ਕਲਿੱਕ ਡੈਮੋ ਨਮੂਨੇ",
+    "noPhotoNeeded": "ਫ਼ੋਟੋ ਦੀ ਲੋੜ ਨਹੀਂ",
+    "sampleRxTitle": "ਨਮੂਨਾ Rx: Warf + Brufen ਟਕਰਾਅ",
+    "sampleRxSub": "ਗੰਭੀਰ ਬਲੀਡਿੰਗ ਸੇਫਟੀ ਸ਼ੀਲਡ ਅਲਰਟ ਦੇਖੋ",
+    "sampleLabTitle": "ਨਮੂਨਾ ਲੈਬ: HbA1c 8.4% ਰਿਪੋਰਟ",
+    "sampleLabSub": "ਆਸਾਨ ਰੇਂਜ ਬਾਰ + ਅਗਲਾ ਕਦਮ",
+    "privacyTitle": "ਅਸਥਾਈ ਗੋਪਨੀਯਤਾ:",
+    "privacyDesc": "ਅਪਲੋਡ ਕੀਤੀਆਂ ਫ਼ੋਟੋਆਂ ਅਸਥਾਈ ਮੈਮੋਰੀ ਵਿੱਚ ਪ੍ਰੋਸੈਸ ਹੁੰਦੀਆਂ ਹਨ ਅਤੇ ਤੁਰੰਤ ਮਿਟਾ ਦਿੱਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।",
+    "readyBadge": "ਡੀਕੋਡ ਲਈ ਤਿਆਰ",
+    "emptyTitle": "ਤੁਹਾਡੀ ਡੀਕੋਡ ਰਿਪੋਰਟ ਅਤੇ ਸੁਰੱਖਿਆ ਜਾਂਚ ਇੱਥੇ ਦਿਖੇਗੀ",
+    "emptySubtitle": "ਖੱਬੇ ਪਾਸੇ ਤੋਂ ਪਰਚੀ ਜਾਂ ਲੈਬ ਰਿਪੋਰਟ ਸਕੈਨ ਕਰੋ—ਜਾਂ ਹੇਠਾਂ ਦਿੱਤੇ ਡੈਮੋ ਅਜ਼ਮਾਓ।",
+    "cap1Title": "ਹੱਥ-ਲਿਖਤ → ਜੈਨੇਰਿਕ ਸਾਲਟ",
+    "cap1Desc": "ਪਰਚੀ ਦੇ ਸੰਕੇਤਾਂ (OD, BD, AC, PC) ਅਤੇ ਬ੍ਰਾਂਡ ਨਾਮਾਂ ਨੂੰ ਸਹੀ ਜੈਨੇਰਿਕ ਸਾਲਟ ਵਿੱਚ ਬਦਲਦਾ ਹੈ।",
+    "cap2Title": "ਜ਼ੀਰੋ-ਹੈਲੂਸੀਨੇਸ਼ਨ ਸੇਫਟੀ ਸ਼ੀਲਡ",
+    "cap2Desc": "ਕਲੀਨਿਕਲ ਨਿਯਮ ਅਤੇ OpenFDA ਜਾਂਚ Warfarin + Ibuprofen ਵਰਗੇ ਖ਼ਤਰਨਾਕ ਟਕਰਾਅ ਫੜਦੇ ਹਨ।",
+    "cap3Title": "12 ਭਾਰਤੀ ਭਾਸ਼ਾਵਾਂ + ਆਵਾਜ਼",
+    "cap3Desc": "ਦਵਾਈਆਂ ਦਾ ਸਮਾਂ-ਸਾਰਣੀ ਪੜ੍ਹੋ ਜਾਂ ਪੰਜਾਬੀ, ਹਿੰਦੀ ਸਮੇਤ ਆਪਣੀ ਭਾਸ਼ਾ ਵਿੱਚ ਸੁਣੋ।",
+    "quickPreview": "ਤੁਰੰਤ ਦੇਖੋ:",
+    "tryDrugDemo": "ਦਵਾਈ ਟਕਰਾਅ ਡੈਮੋ",
+    "tryLabDemo": "ਬਲੱਡ ਟੈਸਟ ਡੈਮੋ",
+    "analyzingTitle": "ਮੈਡੀਕਲ ਦਸਤਾਵੇਜ਼ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ…",
+    "analyzingDesc": "ਹੱਥ-ਲਿਖਤ ਪੜ੍ਹੀ ਜਾ ਰਹੀ ਹੈ, RxNorm ਅਤੇ OpenFDA ਸੁਰੱਖਿਆ ਜਾਂਚ ਤੇ ਆਵਾਜ਼ ਸਾਰ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ",
+    "step1": "1. ਵਿਜ਼ਨ OCR",
+    "step2": "2. ਸੁਰੱਖਿਆ ਨਿਯਮ",
+    "step3": "3. ਖੇਤਰੀ ਆਵਾਜ਼",
+    "errorTitle": "ਸਕੈਨ ਪੂਰਾ ਨਹੀਂ ਹੋ ਸਕਿਆ",
+    "invalidFile": "ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਤਸਵੀਰ ਫ਼ਾਈਲ ਚੁਣੋ (JPG, PNG, ਜਾਂ WebP)।",
+    "photoPurged": "ਫ਼ੋਟੋ ਮਿਟਾਈ ਗਈ",
+    "printBtn": "ਪ੍ਰਿੰਟ",
+    "clearBtn": "ਸਾਫ਼ ਕਰੋ",
+    "voiceHeading": "ਖੇਤਰੀ ਆਵਾਜ਼ ਮਾਰਗਦਰਸ਼ਨ",
+    "voiceSub": "ਤੁਹਾਡੀ ਚੁਣੀ ਭਾਸ਼ਾ ਵਿੱਚ ਸੁਣੋ",
+    "playVoice": "ਆਵਾਜ਼ ਸਾਰ ਸੁਣੋ",
+    "stopAudio": "ਆਡੀਓ ਰੋਕੋ",
+    "listenAlert": "ਅਲਰਟ ਸੁਣੋ",
+    "stopVoice": "ਆਵਾਜ਼ ਰੋਕੋ",
+    "critTitle": "ਗੰਭੀਰ ਦਵਾਈ ਟਕਰਾਅ ਮਿਲਿਆ",
+    "modTitle": "ਦਰਮਿਆਨਾ ਦਵਾਈ ਇੰਟਰਐਕਸ਼ਨ",
+    "safeTitle": "ਸੇਫਟੀ ਸ਼ੀਲਡ: ਕੋਈ ਟਕਰਾਅ ਨਹੀਂ",
+    "sevCritical": "ਗੰਭੀਰ",
+    "sevModerate": "ਦਰਮਿਆਨਾ",
+    "sevSafe": "ਸੁਰੱਖਿਅਤ",
+    "shieldSub": "RxNorm + ਕਲੀਨਿਕਲ DDI ਨਿਯਮਾਂ ਅਤੇ OpenFDA ਦੁਆਰਾ ਜਾਂਚਿਆ ਗਿਆ",
+    "safeBody": "ਇਨ੍ਹਾਂ ਦਵਾਈਆਂ ਵਿੱਚ ਕੋਈ ਗੰਭੀਰ ਟਕਰਾਅ ਨਹੀਂ ਮਿਲਿਆ। ਹਮੇਸ਼ਾ ਡਾਕਟਰ ਜਾਂ ਫਾਰਮਾਸਿਸਟ ਨਾਲ ਖੁਰਾਕ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ।",
+    "riskSuffix": "ਖ਼ਤਰਾ",
+    "recAction": "ਸੁਝਾਇਆ ਕਦਮ:",
+    "sourceLabel": "ਸਰੋਤ:",
+    "decodedMeds": "ਪਛਾਣੀਆਂ ਦਵਾਈਆਂ",
+    "medsSub": "ਬ੍ਰਾਂਡ → ਜੈਨੇਰਿਕ ਸਾਲਟ ਅਤੇ ਸਮਾਂ-ਸਾਰਣੀ",
+    "saveAlarms": "ਫ਼ੋਨ ਅਲਾਰਮ (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS ਰਿਮਾਈਂਡਰ",
+    "rxLine": "Rx ਲਾਈਨ:",
+    "confidence": "ਸ਼ੁੱਧਤਾ",
+    "lowConfRx": "ਹੱਥ-ਲਿਖਤ ਘੱਟ ਸਪੱਸ਼ਟ ਹੈ — ਲੈਣ ਤੋਂ ਪਹਿਲਾਂ ਫਾਰਮਾਸਿਸਟ ਨਾਲ ਜ਼ਰੂਰ ਪੁਸ਼ਟੀ ਕਰੋ।",
+    "morning": "ਸਵੇਰ",
+    "afternoon": "ਦੁਪਹਿਰ",
+    "night": "ਰਾਤ",
+    "beforeFood": "ਖਾਣੇ ਤੋਂ ਪਹਿਲਾਂ",
+    "afterFood": "ਖਾਣੇ ਤੋਂ ਬਾਅਦ",
+    "anytime": "ਕਿਸੇ ਵੀ ਸਮੇਂ",
+    "takeDose": "ਖੁਰਾਕ ਲਓ",
+    "notScheduled": "ਨਿਰਧਾਰਤ ਨਹੀਂ",
+    "durationLabel": "ਮਿਆਦ:",
+    "daysUnit": "ਦਿਨ",
+    "labSummaryTitle": "ਸੌਖੀ ਭਾਸ਼ਾ ਵਿੱਚ ਲੈਬ ਸਾਰ",
+    "biomarkersDecoded": "ਟੈਸਟ ਡੀਕੋਡ ਹੋਏ",
+    "nextStepLabel": "ਅਗਲਾ ਕਦਮ:",
+    "low": "ਘੱਟ",
+    "normal": "ਆਮ",
+    "high": "ਵੱਧ",
+    "critical": "ਗੰਭੀਰ",
+    "lowConfLab": "ਸਕੈਨ ਸਪੱਸ਼ਟਤਾ ਘੱਟ ਹੈ — ਪ੍ਰਿੰਟਡ ਰਿਪੋਰਟ ਨਾਲ ਮਿਲਾਓ।",
+    "camTitle": "ਲਾਈਵ ਦਸਤਾਵੇਜ਼ ਸਕੈਨਰ",
+    "camSub": "ਫ਼ੋਟੋ RAM ਵਿੱਚ ਪ੍ਰੋਸੈਸ ਹੋ ਕੇ ਤੁਰੰਤ ਮਿਟ ਜਾਂਦੀ ਹੈ",
+    "flipCam": "ਕੈਮਰਾ ਬਦਲੋ",
+    "chooseDevice": "ਡਿਵਾਈਸ ਤੋਂ ਫ਼ੋਟੋ ਚੁਣੋ",
+    "initCam": "ਕੈਮਰਾ ਸ਼ੁਰੂ ਹੋ ਰਿਹਾ ਹੈ…",
+    "alignGuide": "ਫ਼ਰੇਮ ਦੇ ਅੰਦਰ ਪਰਚੀ ਜਾਂ ਰਿਪੋਰਟ ਸਿੱਧੀ ਰੱਖੋ",
+    "captureDecode": "ਫ਼ੋਟੋ ਖਿੱਚੋ ਅਤੇ ਡੀਕੋਡ ਕਰੋ",
+    "camUnsupported": "ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਲਾਈਵ ਕੈਮਰਾ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ। ਫ਼ੋਟੋ ਅਪਲੋਡ ਵਰਤੋ।",
+    "camBlocked": "ਕੈਮਰਾ ਇਜਾਜ਼ਤ ਬੰਦ ਹੈ। ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ ਜਾਂ ਫ਼ੋਟੋ ਅਪਲੋਡ ਕਰੋ।",
+    "remTitle": "1-ਟੈਪ ਦਵਾਈ ਰਿਮਾਈਂਡਰ",
+    "remSub": "ਤੁਹਾਡੇ ਸਮੇਂ ਅਨੁਸਾਰ ਰੋਜ਼ਾਨਾ ਅਲਰਟ",
+    "remScheduled": "ਰੋਜ਼ਾਨਾ ਰਿਮਾਈਂਡਰ ਸੈੱਟ ਹੋਏ",
+    "sessionId": "ਸੈਸ਼ਨ ਆਈਡੀ:",
+    "doneBtn": "ਮੁਕੰਮਲ",
+    "mobileLabel": "ਮੋਬਾਈਲ ਨੰਬਰ (ਕੰਟਰੀ ਕੋਡ ਸਮੇਤ)",
+    "scheduling": "ਸੈੱਟ ਹੋ ਰਿਹਾ ਹੈ...",
+    "activateRem": "ਰੋਜ਼ਾਨਾ ਰਿਮਾਈਂਡਰ ਚਾਲੂ ਕਰੋ",
+    "orDownloadIcs": "ਜਾਂ ਮੁਫ਼ਤ ਫ਼ੋਨ ਕੈਲੰਡਰ ਅਲਾਰਮ ਡਾਊਨਲੋਡ ਕਰੋ (.ics)",
+    "disclaimerTitle": "ਮੈਡੀਕਲ ਸੂਚਨਾ:",
+    "disclaimerBody": "ਸਿਰਫ਼ ਜਾਣਕਾਰੀ ਸਹਾਇਤਾ ਲਈ — ਸਾਰੀਆਂ ਦਵਾਈਆਂ, ਖੁਰਾਕਾਂ ਅਤੇ ਲੈਬ ਨਤੀਜਿਆਂ ਦੀ ਪੁਸ਼ਟੀ ਡਾਕਟਰ ਜਾਂ ਫਾਰਮਾਸਿਸਟ ਨਾਲ ਕਰੋ।"
+  },
+  "or": {
+    "appSubtitle": "ବହୁଭାଷୀ ପ୍ରେସକ୍ରିପସନ୍ ଏବଂ ଲ୍ୟାବ୍ ସହାୟକ",
+    "zeroStorage": "ଜିରୋ-ଷ୍ଟୋରେଜ୍ ଗୋପନୀୟତା",
+    "largerText": "A+ ବଡ଼ ଅକ୍ଷର",
+    "normalText": "A− ସାଧାରଣ",
+    "tabAuto": "ଅଟୋ ଚିହ୍ନଟ",
+    "tabRx": "ପ୍ରେସକ୍ରିପସନ୍",
+    "tabLab": "ଲ୍ୟାବ୍ ରିପୋର୍ଟ",
+    "scanTitle": "ପ୍ରେସକ୍ରିପସନ୍ କିମ୍ବା ରକ୍ତ ପରୀକ୍ଷା ରିପୋର୍ଟ ସ୍କାନ୍ କରନ୍ତୁ",
+    "scanSubtitle": "ହାତଲେଖା ପ୍ରେସକ୍ରିପସନ୍ ଏବଂ ପ୍ରିଣ୍ଟେଡ୍ ଲ୍ୟାବ୍ ରିପୋର୍ଟରେ କାମ କରେ",
+    "openCamera": "କ୍ୟାମେରା ଖୋଲନ୍ତୁ",
+    "uploadPhoto": "ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ",
+    "dragDrop": "କିମ୍ବା JPG / PNG ଫଟୋ ଏଠାରେ ଟାଣି ଛାଡ଼ନ୍ତୁ",
+    "demoHeader": "1-କ୍ଲିକ୍ ଡେମୋ ନମୁନା",
+    "noPhotoNeeded": "ଫଟୋ ଦରକାର ନାହିଁ",
+    "sampleRxTitle": "ନମୁନା Rx: Warf + Brufen ସଂଘର୍ଷ",
+    "sampleRxSub": "ଗୁରୁତର ରକ୍ତସ୍ରାବ ସୁରକ୍ଷା ସତର୍କତା ଦେଖନ୍ତୁ",
+    "sampleLabTitle": "ନମୁନା ଲ୍ୟାବ୍: HbA1c 8.4% ରିପୋର୍ଟ",
+    "sampleLabSub": "ସହଜ ରେଞ୍ଜ୍ ବାର୍ + ପରବର୍ତ୍ତୀ ପଦକ୍ଷେପ",
+    "privacyTitle": "ଅସ୍ଥାୟୀ ଗୋପନୀୟତା:",
+    "privacyDesc": "ଅପଲୋଡ୍ ଫଟୋ ଅସ୍ଥାୟୀ ମେମୋରୀରେ ପ୍ରୋସେସ୍ ହୋଇ ବିଶ୍ଳେଷଣ ପରେ ତୁରନ୍ତ ଲିଭିଯାଏ।",
+    "readyBadge": "ଡିକୋଡ୍ ପାଇଁ ପ୍ରସ୍ତୁତ",
+    "emptyTitle": "ଆପଣଙ୍କ ଡିକୋଡ୍ ରିପୋର୍ଟ ଏବଂ ସୁରକ୍ଷା ଯାଞ୍ଚ ଏଠାରେ ଦେଖାଯିବ",
+    "emptySubtitle": "ବାମ ପଟେ ପ୍ରେସକ୍ରିପସନ୍ କିମ୍ବା ଲ୍ୟାବ୍ ରିପୋର୍ଟ ସ୍କାନ୍ କରନ୍ତୁ—କିମ୍ବା ତଳ ଡେମୋ ଚେଷ୍ଟା କରନ୍ତୁ।",
+    "cap1Title": "ହାତଲେଖା → ଜେନେରିକ୍ ସଲ୍ଟ",
+    "cap1Desc": "ପ୍ରେସକ୍ରିପସନ୍ ସଙ୍କେତ (OD, BD, AC, PC) ଏବଂ ବ୍ରାଣ୍ଡ୍ ନାମକୁ ସଠିକ୍ ଜେନେରିକ୍ ସଲ୍ଟରେ ବଦଳାଏ।",
+    "cap2Title": "ସେଫ୍ଟି ଶିଲ୍ଡ ସୁରକ୍ଷା ଯାଞ୍ଚ",
+    "cap2Desc": "କ୍ଲିନିକାଲ୍ ନିୟମ ଏବଂ OpenFDA ଯାଞ୍ଚ Warfarin + Ibuprofen ଭଳି ବିପଦପୂର୍ଣ୍ଣ ସଂଘର୍ଷ ଧରେ।",
+    "cap3Title": "12 ଭାରତୀୟ ଭାଷା + ସ୍ୱର",
+    "cap3Desc": "ଔଷଧ ସମୟସୂଚୀ ପଢ଼ନ୍ତୁ କିମ୍ବା ଓଡ଼ିଆ, ହିନ୍ଦୀ ଆଦି ନିଜ ଭାଷାରେ ଶୁଣନ୍ତୁ।",
+    "quickPreview": "ଶୀଘ୍ର ଦେଖନ୍ତୁ:",
+    "tryDrugDemo": "ଔଷଧ ସଂଘର୍ଷ ଡେମୋ",
+    "tryLabDemo": "ରକ୍ତ ପରୀକ୍ଷା ଡେମୋ",
+    "analyzingTitle": "ମେଡିକାଲ୍ କାଗଜପତ୍ର ବିଶ୍ଳେଷଣ ହେଉଛି…",
+    "analyzingDesc": "ହାତଲେଖା ପଢ଼ା, RxNorm ଓ OpenFDA ସୁରକ୍ଷା ଯାଞ୍ଚ ଏବଂ ସ୍ୱର ସାରାଂଶ ପ୍ରସ୍ତୁତ ହେଉଛି",
+    "step1": "1. ଭିଜନ୍ OCR",
+    "step2": "2. ସୁରକ୍ଷା ନିୟମ",
+    "step3": "3. ଆଞ୍ଚଳିକ ସ୍ୱର",
+    "errorTitle": "ସ୍କାନ୍ ସମ୍ପୂର୍ଣ୍ଣ ହୋଇପାରିଲା ନାହିଁ",
+    "invalidFile": "ଦୟାକରି ଏକ ସଠିକ୍ ଫଟୋ ଫାଇଲ୍ ବାଛନ୍ତୁ (JPG, PNG, କିମ୍ବା WebP)।",
+    "photoPurged": "ଫଟୋ ଲିଭିଗଲା",
+    "printBtn": "ପ୍ରିଣ୍ଟ",
+    "clearBtn": "ସଫା କରନ୍ତୁ",
+    "voiceHeading": "ଆଞ୍ଚଳିକ ସ୍ୱର ମାର୍ଗଦର୍ଶନ",
+    "voiceSub": "ଆପଣଙ୍କ ବଛା ଭାଷାରେ ଶୁଣନ୍ତୁ",
+    "playVoice": "ସ୍ୱର ସାରାଂଶ ଶୁଣନ୍ତୁ",
+    "stopAudio": "ଅଡିଓ ବନ୍ଦ କରନ୍ତୁ",
+    "listenAlert": "ସତର୍କତା ଶୁଣନ୍ତୁ",
+    "stopVoice": "ସ୍ୱର ବନ୍ଦ କରନ୍ତୁ",
+    "critTitle": "ଗୁରୁତର ଔଷଧ ସଂଘର୍ଷ ଚିହ୍ନଟ ହୋଇଛି",
+    "modTitle": "ମଧ୍ୟମ ଔଷଧ ପ୍ରତିକ୍ରିୟା",
+    "safeTitle": "ସେଫ୍ଟି ଶିଲ୍ଡ: କୌଣସି ସଂଘର୍ଷ ନାହିଁ",
+    "sevCritical": "ଗୁରୁତର",
+    "sevModerate": "ମଧ୍ୟମ",
+    "sevSafe": "ସୁରକ୍ଷିତ",
+    "shieldSub": "RxNorm + କ୍ଲିନିକାଲ୍ DDI ନିୟମ ଏବଂ OpenFDA ଦ୍ୱାରା ଯାଞ୍ଚ",
+    "safeBody": "ଏହି ଔଷଧଗୁଡ଼ିକ ମଧ୍ୟରେ କୌଣସି ଗୁରୁତର ସଂଘର୍ଷ ମିଳିନାହିଁ। ଡାକ୍ତର କିମ୍ବା ଫାର୍ମାସିଷ୍ଟଙ୍କ ସହ ଡୋଜ୍ ନିଶ୍ଚିତ କରନ୍ତୁ।",
+    "riskSuffix": "ବିପଦ",
+    "recAction": "ପରାମର୍ଶିତ ପଦକ୍ଷେପ:",
+    "sourceLabel": "ଉତ୍ସ:",
+    "decodedMeds": "ଚିହ୍ନଟ ଔଷଧ",
+    "medsSub": "ବ୍ରାଣ୍ଡ୍ → ଜେନେରିକ୍ ସଲ୍ଟ ଏବଂ ସମୟସୂଚୀ",
+    "saveAlarms": "ଫୋନ୍ ଆଲାର୍ମ (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS ରିମାଇଣ୍ଡର",
+    "rxLine": "Rx ଧାଡ଼ି:",
+    "confidence": "ସଠିକତା",
+    "lowConfRx": "ହାତଲେଖା ଅସ୍ପଷ୍ଟ ଅଛି — ଖାଇବା ପୂର୍ବରୁ ଫାର୍ମାସିଷ୍ଟଙ୍କ ସହ ଯାଞ୍ଚ କରନ୍ତୁ।",
+    "morning": "ସକାଳ",
+    "afternoon": "ଦ୍ୱିପହର",
+    "night": "ରାତି",
+    "beforeFood": "ଖାଇବା ପୂର୍ବରୁ",
+    "afterFood": "ଖାଇବା ପରେ",
+    "anytime": "ଯେକୌଣସି ସମୟରେ",
+    "takeDose": "ଡୋଜ୍ ନିଅନ୍ତୁ",
+    "notScheduled": "ନିର୍ଦ୍ଧାରିତ ନୁହେଁ",
+    "durationLabel": "ସମୟସୀମା:",
+    "daysUnit": "ଦିନ",
+    "labSummaryTitle": "ସରଳ ଭାଷାରେ ଲ୍ୟାବ୍ ସାରାଂଶ",
+    "biomarkersDecoded": "ପରୀକ୍ଷା ଡିକୋଡ୍ ହୋଇଛି",
+    "nextStepLabel": "ପରବର୍ତ୍ତୀ ପଦକ୍ଷେପ:",
+    "low": "କମ୍",
+    "normal": "ସାଧାରଣ",
+    "high": "ଅଧିକ",
+    "critical": "ଗୁରୁତର",
+    "lowConfLab": "ସ୍କାନ୍ ସ୍ପଷ୍ଟତା କମ୍ — ପ୍ରିଣ୍ଟେଡ୍ ରିପୋର୍ଟ ସହିତ ମିଳାନ୍ତୁ।",
+    "camTitle": "ଲାଇଭ୍ ଡକ୍ୟୁମେଣ୍ଟ ସ୍କାନର୍",
+    "camSub": "ଫଟୋ RAM ରେ ପ୍ରୋସେସ୍ ହୋଇ ତୁରନ୍ତ ଲିଭିଯାଏ",
+    "flipCam": "ବୁଲାନ୍ତୁ",
+    "chooseDevice": "ଡିଭାଇସରୁ ଫଟୋ ବାଛନ୍ତୁ",
+    "initCam": "କ୍ୟାମେରା ଆରମ୍ଭ ହେଉଛି…",
+    "alignGuide": "ଫ୍ରେମ୍ ଭିତରେ କାଗଜପତ୍ର ସିଧା ରଖନ୍ତୁ",
+    "captureDecode": "ଫଟୋ ଉଠାନ୍ତୁ ଏବଂ ଡିକୋଡ୍ କରନ୍ତୁ",
+    "camUnsupported": "ଏହି ବ୍ରାଉଜରରେ ଲାଇଭ୍ କ୍ୟାମେରା ସମର୍ଥିତ ନୁହେଁ। ଫଟୋ ଅପଲୋଡ୍ ବ୍ୟବହାର କରନ୍ତୁ।",
+    "camBlocked": "କ୍ୟାମେରା ଅନୁମତି ବନ୍ଦ ଅଛି। ଅନୁମତି ଦିଅନ୍ତୁ କିମ୍ବା ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ।",
+    "remTitle": "1-ଟ୍ୟାପ୍ ଔଷଧ ରିମାଇଣ୍ଡର",
+    "remSub": "ଆପଣଙ୍କ ସମୟସୂଚୀ ପାଇଁ ଦୈନିକ ସତର୍କତା",
+    "remScheduled": "ଦୈନିକ ରିମାଇଣ୍ଡର ସେଟ୍ ହୋଇଛି",
+    "sessionId": "ସେସନ୍ ଆଇଡି:",
+    "doneBtn": "ସମ୍ପୂର୍ଣ୍ଣ",
+    "mobileLabel": "ମୋବାଇଲ୍ ନମ୍ବର (କଣ୍ଟ୍ରି କୋଡ୍ ସହ)",
+    "scheduling": "ସେଟ୍ ହେଉଛି...",
+    "activateRem": "ଦୈନିକ ରିମାଇଣ୍ଡର ଚାଲୁ କରନ୍ତୁ",
+    "orDownloadIcs": "କିମ୍ବା ମାଗଣା କ୍ୟାଲେଣ୍ଡର ଆଲାର୍ମ ଡାଉନଲୋଡ୍ କରନ୍ତୁ (.ics)",
+    "disclaimerTitle": "ଚିକିତ୍ସା ସୂଚନା:",
+    "disclaimerBody": "କେବଳ ସୂଚନା ସହାୟତା ପାଇଁ — ସମସ୍ତ ଔଷଧ, ଡୋଜ୍ ଏବଂ ଲ୍ୟାବ୍ ଫଳାଫଳ ଡାକ୍ତର କିମ୍ବା ଫାର୍ମାସିଷ୍ଟଙ୍କ ସହ ନିଶ୍ଚିତ କରନ୍ତୁ।"
+  },
+  "ur": {
+    "appSubtitle": "کثیر لسانی نسخہ اور لیب رپورٹ معاون",
+    "zeroStorage": "زیرو اسٹوریج پرائیویسی",
+    "largerText": "A+ بڑا متن",
+    "normalText": "A− عام",
+    "tabAuto": "خودکار شناخت",
+    "tabRx": "دوا کا نسخہ",
+    "tabLab": "لیب رپورٹ",
+    "scanTitle": "نسخہ یا بلڈ ٹیسٹ رپورٹ اسکین کریں",
+    "scanSubtitle": "ہاتھ سے لکھے نسخوں اور پرنٹ شدہ لیب رپورٹس پر کام کرتا ہے",
+    "openCamera": "کیمرہ کھولیں",
+    "uploadPhoto": "تصویر اپ لوڈ کریں",
+    "dragDrop": "یا JPG / PNG تصویر یہاں ڈریگ کریں",
+    "demoHeader": "1-کلک ڈیمو نمونے",
+    "noPhotoNeeded": "تصویر کی ضرورت نہیں",
+    "sampleRxTitle": "نمونہ Rx: Warf + Brufen ٹکراؤ",
+    "sampleRxSub": "شدید بلیڈنگ سیفٹی شیلڈ الرٹ دیکھیں",
+    "sampleLabTitle": "نمونہ لیب: HbA1c 8.4% رپورٹ",
+    "sampleLabSub": "آسان رینج بار اور اگلا قدم",
+    "privacyTitle": "عارضی رازداری:",
+    "privacyDesc": "اپ لوڈ کی گئی تصاویر عارضی میموری میں پروسیس ہوتی ہیں اور تجزیے کے فوراً بعد حذف کر دی جاتی ہیں۔",
+    "readyBadge": "ڈیکوڈ کے لیے تیار",
+    "emptyTitle": "آپ کی ڈیکوڈ شدہ رپورٹ اور حفاظتی جانچ یہاں نظر آئے گی",
+    "emptySubtitle": "دوسری جانب سے نسخہ یا لیب رپورٹ اسکین کریں—یا نیچے دیے گئے ڈیمو آزمائیں۔",
+    "cap1Title": "تحریر → جینرک سالٹ",
+    "cap1Desc": "نسخے کے اشاروں (OD, BD, AC, PC) اور برانڈ ناموں کو مستند جینرک سالٹ میں تبدیل کرتا ہے۔",
+    "cap2Title": "زیرو ہیلوسینیشن سیفٹی شیلڈ",
+    "cap2Desc": "کلینیکل قوانین اور OpenFDA جانچ Warfarin + Ibuprofen جیسے خطرناک ٹکراؤ کو پکڑتی ہے۔",
+    "cap3Title": "12 ہندوستانی زبانیں + آواز",
+    "cap3Desc": "دواؤں کا شیڈول پڑھیں یا اردو، ہندی سمیت اپنی زبان میں آڈیو رہنمائی سنیں۔",
+    "quickPreview": "فوری جھلک:",
+    "tryDrugDemo": "دوا ٹکراؤ ڈیمو",
+    "tryLabDemo": "بلڈ ٹیسٹ ڈیمو",
+    "analyzingTitle": "طبی دستاویز کا تجزیہ ہو رہا ہے…",
+    "analyzingDesc": "تحریر پڑھی جا رہی ہے، RxNorm اور OpenFDA حفاظتی جانچ اور آواز کا خلاصہ تیار ہو رہا ہے",
+    "step1": "1. ویژن OCR",
+    "step2": "2. حفاظتی قوانین",
+    "step3": "3. علاقائی آواز",
+    "errorTitle": "اسکین مکمل نہیں ہو سکا",
+    "invalidFile": "براہ کرم درست تصویری فائل منتخب کریں (JPG, PNG، یا WebP)۔",
+    "photoPurged": "تصویر حذف ہو گئی",
+    "printBtn": "پرنٹ",
+    "clearBtn": "صاف کریں",
+    "voiceHeading": "علاقائی صوتی رہنمائی",
+    "voiceSub": "اپنی منتخب کردہ زبان میں سنیں",
+    "playVoice": "آواز میں خلاصہ سنیں",
+    "stopAudio": "آڈیو روکیں",
+    "listenAlert": "الرٹ سنیں",
+    "stopVoice": "آواز روکیں",
+    "critTitle": "شدید دوا ٹکراؤ دریافت ہوا",
+    "modTitle": "درمیانی دوا تعامل",
+    "safeTitle": "سیفٹی شیلڈ: کوئی ٹکراؤ نہیں ملا",
+    "sevCritical": "شدید",
+    "sevModerate": "درمیانی",
+    "sevSafe": "محفوظ",
+    "shieldSub": "RxNorm + کلینیکل DDI قوانین اور OpenFDA سے تصدیق شدہ",
+    "safeBody": "ان دواؤں کے درمیان کوئی شدید ٹکراؤ نہیں ملا۔ ہمیشہ ڈاکٹر یا فارماسسٹ سے خوراک کی تصدیق کریں۔",
+    "riskSuffix": "خطرہ",
+    "recAction": "تجویز کردہ اقدام:",
+    "sourceLabel": "ذریعہ:",
+    "decodedMeds": "شناخت شدہ دوائیں",
+    "medsSub": "برانڈ → جینرک سالٹ اور شیڈول",
+    "saveAlarms": "فون الارم محفوظ (.ics)",
+    "whatsappAlerts": "WhatsApp / SMS یاد دہانی",
+    "rxLine": "نسخے کی سطر:",
+    "confidence": "درستگی",
+    "lowConfRx": "تحریر کم واضح ہے — دوا لینے سے پہلے فارماسسٹ سے ضرور تصدیق کریں۔",
+    "morning": "صبح",
+    "afternoon": "دوپہر",
+    "night": "رات",
+    "beforeFood": "کھانے سے پہلے",
+    "afterFood": "کھانے کے بعد",
+    "anytime": "کسی بھی وقت",
+    "takeDose": "خوراک لیں",
+    "notScheduled": "مقرر نہیں",
+    "durationLabel": "مدت:",
+    "daysUnit": "دن",
+    "labSummaryTitle": "آسان زبان میں لیب خلاصہ",
+    "biomarkersDecoded": "ٹیسٹ ڈیکوڈ ہوئے",
+    "nextStepLabel": "اگلا قدم:",
+    "low": "کم",
+    "normal": "نارمل",
+    "high": "زیادہ",
+    "critical": "شدید",
+    "lowConfLab": "اسکین وضاحت کم ہے — پرنٹ شدہ رپورٹ سے عدد کی تصدیق کریں۔",
+    "camTitle": "لائیو دستاویز اسکینر",
+    "camSub": "تصویر RAM میں پروسیس ہو کر فوراً حذف ہو جاتی ہے",
+    "flipCam": "کیمرہ بدلیں",
+    "chooseDevice": "ڈیوائس سے تصویر چنیں",
+    "initCam": "کیمرہ شروع ہو رہا ہے…",
+    "alignGuide": "نسخہ یا رپورٹ کو فریم کے اندر سیدھا رکھیں",
+    "captureDecode": "تصویر لیں اور ڈیکوڈ کریں",
+    "camUnsupported": "اس براؤزر میں لائیو کیمرہ دستیاب نہیں ہے۔ تصویر اپ لوڈ کریں۔",
+    "camBlocked": "کیمرہ کی اجازت بند ہے۔ براؤزر میں اجازت دیں یا تصویر اپ لوڈ کریں۔",
+    "remTitle": "1-ٹیپ دوا یاد دہانی",
+    "remSub": "آپ کے شیڈول کے لیے روزانہ الرٹس",
+    "remScheduled": "روزانہ یاد دہانیاں سیٹ ہو گئیں",
+    "sessionId": "سیشن آئی ڈی:",
+    "doneBtn": "مکمل",
+    "mobileLabel": "موبائل نمبر (کنٹری کوڈ سمیت)",
+    "scheduling": "سیٹ ہو رہا ہے...",
+    "activateRem": "روزانہ یاد دہانیاں فعال کریں",
+    "orDownloadIcs": "یا مفت فون کیلنڈر الارم ڈاؤن لوڈ کریں (.ics)",
+    "disclaimerTitle": "طبی انتباہ:",
+    "disclaimerBody": "صرف معلوماتی مدد کے لیے — تمام دواؤں، خوراک اور لیب نتائج کی تصدیق مستند ڈاکٹر یا فارماسسٹ سے کریں۔"
+  }
+};
+
+    function detectInitialLanguage() {
+      try {
+        const saved = localStorage.getItem('medsaarthi_lang');
+        if (saved && UI_TRANSLATIONS[saved]) return saved;
+      } catch {}
+
+      if (typeof navigator !== 'undefined') {
+        const browserLangs = navigator.languages && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language || 'en'];
+        for (const raw of browserLangs) {
+          const code = String(raw || '').toLowerCase().split('-')[0];
+          if (UI_TRANSLATIONS[code]) return code;
+        }
+      }
+      return 'hi';
+    }
 
     const VOICE_TEMPLATES = {
       rx_critical: {
@@ -285,7 +1578,7 @@
       URL.revokeObjectURL(url);
     }
 
-    function CameraModal({ isOpen, onClose, onCaptureBase64, onFallbackFile }) {
+    function CameraModal({ isOpen, onClose, onCaptureBase64, onFallbackFile, t }) {
       const videoRef = useRef(null);
       const streamRef = useRef(null);
       const [facingMode, setFacingMode] = useState('environment');
@@ -311,7 +1604,7 @@
 
         async function startCamera() {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            setCamError('Live camera is not supported in this browser. Tap "Upload Photo" instead.');
+            setCamError(t.camUnsupported);
             return;
           }
 
@@ -328,7 +1621,7 @@
             }
 
             if (cancelled) {
-              stream.getTracks().forEach((t) => t.stop());
+              stream.getTracks().forEach((tr) => tr.stop());
               return;
             }
 
@@ -341,8 +1634,8 @@
           } catch (err) {
             setCamError(
               err.name === 'NotAllowedError'
-                ? 'Camera permission was blocked. Please allow camera access in your browser address bar, or use "Upload Photo".'
-                : 'Could not access camera (' + (err.message || err.name) + '). Make sure no other app is using it.'
+                ? t.camBlocked
+                : `${t.camBlocked} (${err.message || err.name})`
             );
           }
         }
@@ -396,23 +1689,23 @@
                   <Camera className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="font-display text-sm font-bold tracking-tight">Live Document Scanner</h3>
-                  <p className="text-[11px] text-slate-400">Image processed in RAM &amp; immediately purged</p>
+                  <h3 className="font-display text-sm font-bold tracking-tight">{t.camTitle}</h3>
+                  <p className="text-[11px] text-slate-400">{t.camSub}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setFacingMode((m) => (m === 'environment' ? 'user' : 'environment'))}
-                  title="Switch front/back camera"
+                  title={t.flipCam}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
                 >
-                  <SwitchCamera className="h-3.5 w-3.5" /> Flip
+                  <SwitchCamera className="h-3.5 w-3.5" /> {t.flipCam}
                 </button>
                 <button
                   type="button"
                   onClick={handleClose}
-                  aria-label="Close camera"
+                  aria-label="Close"
                   className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
                 >
                   <XIcon className="h-5 w-5" />
@@ -429,7 +1722,7 @@
                     onClick={() => { handleClose(); onFallbackFile(); }}
                     className="mt-4 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-500"
                   >
-                    Choose Photo from Device
+                    {t.chooseDevice}
                   </button>
                 </div>
               ) : (
@@ -438,7 +1731,7 @@
                   {!ready && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/75">
                       <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-slate-700 border-t-brand-500" />
-                      <p className="mt-3 text-xs font-semibold text-slate-300">Initializing camera…</p>
+                      <p className="mt-3 text-xs font-semibold text-slate-300">{t.initCam}</p>
                     </div>
                   )}
                   <div className="pointer-events-none absolute inset-6 rounded-2xl border-2 border-dashed border-brand-500/75" />
@@ -448,16 +1741,14 @@
 
             {!camError && (
               <div className="flex items-center justify-between gap-3 bg-slate-900 px-5 py-4">
-                <p className="text-xs text-slate-400">
-                  Align prescription or report cleanly inside the guide
-                </p>
+                <p className="text-xs text-slate-400">{t.alignGuide}</p>
                 <button
                   type="button"
                   disabled={!ready}
                   onClick={handleSnap}
                   className="shrink-0 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-brand-500 active:scale-95 disabled:opacity-50"
                 >
-                  <Camera className="h-4 w-4" /> Capture &amp; Decode
+                  <Camera className="h-4 w-4" /> {t.captureDecode}
                 </button>
               </div>
             )}
@@ -466,7 +1757,7 @@
       );
     }
 
-    function AudioPlayer({ voiceSummary, compact = false }) {
+    function AudioPlayer({ voiceSummary, compact = false, t }) {
       const [playing, setPlaying] = useState(false);
 
       useEffect(() => {
@@ -515,7 +1806,7 @@
             className="no-print inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800 active:scale-95"
           >
             {playing ? <Square className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-            {playing ? 'Stop Voice' : 'Listen Alert'}
+            {playing ? t.stopVoice : t.listenAlert}
           </button>
         );
       }
@@ -529,10 +1820,10 @@
               </span>
               <div>
                 <span className="block font-display text-xs font-extrabold uppercase tracking-wider text-sky-900">
-                  Regional Voice Guidance
+                  {t.voiceHeading}
                 </span>
                 <span className="text-[11px] font-medium text-sky-700/80">
-                  Spoken in your selected language
+                  {t.voiceSub}
                 </span>
               </div>
             </div>
@@ -544,7 +1835,7 @@
               }`}
             >
               {playing ? <Square className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-              {playing ? 'Stop Audio' : 'Play Voice Summary'}
+              {playing ? t.stopAudio : t.playVoice}
             </button>
           </div>
           <p className="mt-3 rounded-xl bg-white/80 p-3 text-sm font-medium leading-relaxed text-slate-800 ring-1 ring-sky-100 sm:text-base">
@@ -554,11 +1845,13 @@
       );
     }
 
-    function SafetyShield({ safetyShield, voiceSummary }) {
+    function SafetyShield({ safetyShield, voiceSummary, t }) {
       if (!safetyShield) return null;
       const { overallSeverity, interactions = [] } = safetyShield;
       const isCritical = overallSeverity === 'Critical';
       const isModerate = overallSeverity === 'Moderate';
+
+      const severityLabel = isCritical ? t.sevCritical : isModerate ? t.sevModerate : t.sevSafe;
 
       const containerStyle = isCritical
         ? 'border-red-300 bg-gradient-to-br from-red-50 to-rose-50/60'
@@ -594,29 +1887,23 @@
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className={`font-display text-base font-extrabold tracking-tight sm:text-lg ${titleColor}`}>
-                    {isCritical
-                      ? 'Critical Drug Clash Detected'
-                      : isModerate
-                        ? 'Moderate Drug Interaction'
-                        : 'Safety Shield: No Clashes Found'}
+                    {isCritical ? t.critTitle : isModerate ? t.modTitle : t.safeTitle}
                   </h2>
                   <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${
                     isCritical ? 'bg-red-600 text-white' : isModerate ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white'
                   }`}>
-                    {overallSeverity}
+                    {severityLabel}
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs font-medium text-slate-600">
-                  Deterministic check via RxNorm + Clinical DDI Rules &amp; OpenFDA
-                </p>
+                <p className="mt-0.5 text-xs font-medium text-slate-600">{t.shieldSub}</p>
               </div>
             </div>
-            <AudioPlayer voiceSummary={voiceSummary} compact />
+            <AudioPlayer voiceSummary={voiceSummary} compact t={t} />
           </div>
 
           {interactions.length === 0 ? (
             <p className="mt-3 rounded-xl bg-white/75 p-3 text-sm font-medium text-emerald-950 ring-1 ring-emerald-200/70">
-              No known critical interactions were found among these medicines. Always confirm final dosages with your doctor or pharmacist.
+              {t.safeBody}
             </p>
           ) : (
             <div className="mt-4 space-y-3">
@@ -629,19 +1916,19 @@
                 >
                   <div className="flex flex-wrap items-center gap-2 font-display text-sm font-extrabold text-slate-900 sm:text-base">
                     <span>{item.drugA}</span>
-                    <span className="rounded-md bg-red-100 px-1.5 py-0.5 text-xs text-red-700">vs</span>
+                    <span className="rounded-md bg-red-100 px-1.5 py-0.5 text-xs text-red-700">⚡</span>
                     <span>{item.drugB}</span>
-                    <span className={`ml-auto rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white ${
+                    <span className={`ms-auto rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white ${
                       item.severity === 'Critical' ? 'bg-red-600' : 'bg-amber-500'
                     }`}>
-                      {item.severity} Risk
+                      {item.severity === 'Critical' ? t.sevCritical : t.sevModerate} {t.riskSuffix}
                     </span>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-slate-700">{item.mechanism}</p>
                   <div className="mt-2.5 rounded-lg bg-red-50/80 px-3 py-2 text-xs font-bold text-red-800 sm:text-sm">
-                    Recommended Action: {item.action}
+                    {t.recAction} {item.action}
                   </div>
-                  <p className="mt-2 text-[11px] font-medium text-slate-400">Source: {item.source}</p>
+                  <p className="mt-2 text-[11px] font-medium text-slate-400">{t.sourceLabel} {item.source}</p>
                 </div>
               ))}
             </div>
@@ -650,20 +1937,24 @@
       );
     }
 
-    function PrescriptionView({ prescription, voiceSummary, onOpenReminders }) {
+    function PrescriptionView({ prescription, voiceSummary, onOpenReminders, t }) {
       if (!prescription) return null;
       const { medications = [], safetyShield } = prescription;
-      const foodLabels = { before_food: 'Before food', after_food: 'After food', anytime: 'Anytime' };
+      const foodLabels = {
+        before_food: t.beforeFood,
+        after_food: t.afterFood,
+        anytime: t.anytime,
+      };
       const slots = [
-        { key: 'morning', icon: <Sun className="h-5 w-5" />, label: 'Morning', time: '8:00 AM', activeStyle: 'border-amber-300 bg-amber-50/70 text-amber-900', iconColor: 'text-amber-500' },
-        { key: 'afternoon', icon: <Sunset className="h-5 w-5" />, label: 'Afternoon', time: '1:30 PM', activeStyle: 'border-orange-300 bg-orange-50/70 text-orange-900', iconColor: 'text-orange-500' },
-        { key: 'night', icon: <Moon className="h-5 w-5" />, label: 'Night', time: '9:00 PM', activeStyle: 'border-indigo-300 bg-indigo-50/70 text-indigo-900', iconColor: 'text-indigo-500' },
+        { key: 'morning', icon: <Sun className="h-5 w-5" />, label: t.morning, activeStyle: 'border-amber-300 bg-amber-50/70 text-amber-900', iconColor: 'text-amber-500' },
+        { key: 'afternoon', icon: <Sunset className="h-5 w-5" />, label: t.afternoon, activeStyle: 'border-orange-300 bg-orange-50/70 text-orange-900', iconColor: 'text-orange-500' },
+        { key: 'night', icon: <Moon className="h-5 w-5" />, label: t.night, activeStyle: 'border-indigo-300 bg-indigo-50/70 text-indigo-900', iconColor: 'text-indigo-500' },
       ];
 
       return (
         <div className="space-y-4">
-          <SafetyShield safetyShield={safetyShield} voiceSummary={voiceSummary} />
-          <AudioPlayer voiceSummary={voiceSummary} />
+          <SafetyShield safetyShield={safetyShield} voiceSummary={voiceSummary} t={t} />
+          <AudioPlayer voiceSummary={voiceSummary} t={t} />
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div className="flex items-center gap-2">
@@ -672,9 +1963,9 @@
               </span>
               <div>
                 <h2 className="font-display text-base font-extrabold text-slate-900 sm:text-lg">
-                  Decoded Medicines ({medications.length})
+                  {t.decodedMeds} ({medications.length})
                 </h2>
-                <p className="text-xs text-slate-500">Brand → Generic Salt mapping &amp; visual schedule</p>
+                <p className="text-xs text-slate-500">{t.medsSub}</p>
               </div>
             </div>
 
@@ -685,7 +1976,7 @@
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-50 active:scale-95"
               >
                 <CalendarPlus className="h-4 w-4 text-brand-600" />
-                Save Phone Alarms (.ics)
+                {t.saveAlarms}
               </button>
               <button
                 type="button"
@@ -693,7 +1984,7 @@
                 className="inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-brand-800 active:scale-95"
               >
                 <Bell className="h-4 w-4" />
-                WhatsApp / SMS Alerts
+                {t.whatsappAlerts}
               </button>
             </div>
           </div>
@@ -711,7 +2002,7 @@
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1.5">
                       <p className="font-mono text-[11px] font-medium text-slate-400">
-                        Rx line: “{med.rawText}”
+                        {t.rxLine} “{med.rawText}”
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 ring-1 ring-slate-200/80">
@@ -720,7 +2011,7 @@
                         <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
                         <strong className="font-display text-base font-extrabold text-brand-800 sm:text-lg">
                           {med.genericSalt}
-                          {med.strength ? <span className="ml-1.5 font-semibold text-slate-600">{med.strength}</span> : null}
+                          {med.strength ? <span className="ms-1.5 font-semibold text-slate-600">{med.strength}</span> : null}
                         </strong>
                       </div>
                     </div>
@@ -738,7 +2029,7 @@
                             : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70'
                         }`}
                       >
-                        {pct}% confidence
+                        {pct}% {t.confidence}
                       </span>
                     </div>
                   </div>
@@ -746,7 +2037,7 @@
                   {med.needsVerification && (
                     <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50/90 p-2.5 text-xs font-semibold text-amber-900">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                      <span>Handwriting confidence is low — please double-check this medicine &amp; dosage with a licensed pharmacist before taking.</span>
+                      <span>{t.lowConfRx}</span>
                     </div>
                   )}
 
@@ -770,7 +2061,7 @@
                             {slot.label}
                           </div>
                           <div className={`mt-0.5 text-[11px] font-semibold ${active ? 'text-slate-700' : 'text-slate-400'}`}>
-                            {active ? foodLabels[entry.foodCue] || 'Take dose' : 'Not scheduled'}
+                            {active ? foodLabels[entry.foodCue] || t.takeDose : t.notScheduled}
                           </div>
                         </div>
                       );
@@ -781,7 +2072,7 @@
                     <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-600">
                       {med.durationDays && (
                         <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
-                          Duration: {med.durationDays} days
+                          {t.durationLabel} {med.durationDays} {t.daysUnit}
                         </span>
                       )}
                       {med.notes && <span>{med.notes}</span>}
@@ -795,9 +2086,16 @@
       );
     }
 
-    function LabReportView({ labReport, voiceSummary }) {
+    function LabReportView({ labReport, voiceSummary, t }) {
       if (!labReport) return null;
       const { markers = [], plainSummary, actionableNextStep } = labReport;
+
+      const statusLabels = {
+        Low: t.low,
+        Normal: t.normal,
+        High: t.high,
+        Critical: t.critical,
+      };
 
       const getPinPosition = (marker) => {
         const { value, refMin = 0, refMax = 100 } = marker;
@@ -817,21 +2115,21 @@
               </span>
               <div>
                 <h2 className="font-display text-base font-extrabold text-slate-900 sm:text-lg">
-                  Plain-Language Lab Summary
+                  {t.labSummaryTitle}
                 </h2>
-                <p className="text-xs text-slate-500">{markers.length} biomarkers decoded</p>
+                <p className="text-xs text-slate-500">{markers.length} {t.biomarkersDecoded}</p>
               </div>
             </div>
 
             <p className="mt-3.5 text-sm leading-relaxed text-slate-700 sm:text-base">{plainSummary}</p>
 
             <div className="mt-4 rounded-xl border border-brand-200 bg-brand-50/80 p-3.5 text-sm text-brand-900">
-              <span className="font-display font-extrabold">Recommended Next Step: </span>
+              <span className="font-display font-extrabold">{t.nextStepLabel} </span>
               <span className="font-medium">{actionableNextStep}</span>
             </div>
           </section>
 
-          <AudioPlayer voiceSummary={voiceSummary} />
+          <AudioPlayer voiceSummary={voiceSummary} t={t} />
 
           <div className="grid grid-cols-1 gap-3.5">
             {markers.map((marker, idx) => {
@@ -852,11 +2150,11 @@
                     <h3 className="font-display text-sm font-extrabold text-slate-900 sm:text-base">{marker.name}</h3>
                     <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${badgeStyle}`}>
                       <span className={`h-2 w-2 rounded-full ${dotColor}`} />
-                      {marker.value} {marker.unit} · {status}
+                      {marker.value} {marker.unit} · {statusLabels[status] || status}
                     </span>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-4" dir="ltr">
                     <div className="relative flex h-2.5 w-full overflow-visible rounded-full bg-slate-100">
                       <span className="h-full w-[22%] rounded-l-full bg-sky-400/90" />
                       <span className="h-full w-[44%] bg-emerald-500/90" />
@@ -868,11 +2166,11 @@
                       />
                     </div>
                     <div className="mt-2 flex justify-between text-[11px] font-semibold text-slate-400">
-                      <span>Low</span>
+                      <span>{t.low}</span>
                       <span className="text-slate-600">
-                        Normal: {marker.refMin ?? '—'} – {marker.refMax ?? '—'} {marker.unit}
+                        {t.normal}: {marker.refMin ?? '—'} – {marker.refMax ?? '—'} {marker.unit}
                       </span>
-                      <span>High</span>
+                      <span>{t.high}</span>
                     </div>
                   </div>
 
@@ -881,7 +2179,7 @@
                   {marker.needsVerification && (
                     <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-xs font-semibold text-amber-900">
                       <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
-                      <span>Low scan confidence — verify this number against your printed lab report.</span>
+                      <span>{t.lowConfLab}</span>
                     </div>
                   )}
                 </article>
@@ -892,7 +2190,7 @@
       );
     }
 
-    function ReminderModal({ isOpen, onClose, medications, language }) {
+    function ReminderModal({ isOpen, onClose, medications, language, t }) {
       const [phone, setPhone] = useState('+91');
       const [channel, setChannel] = useState('whatsapp');
       const [submitting, setSubmitting] = useState(false);
@@ -936,11 +2234,11 @@
                   <Bell className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="font-display text-base font-extrabold text-slate-900">1-Tap Dose Reminders</h3>
-                  <p className="text-xs text-slate-500">Automated daily alerts for your schedule</p>
+                  <h3 className="font-display text-base font-extrabold text-slate-900">{t.remTitle}</h3>
+                  <p className="text-xs text-slate-500">{t.remSub}</p>
                 </div>
               </div>
-              <button type="button" onClick={handleClose} aria-label="Close modal" className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+              <button type="button" onClick={handleClose} aria-label="Close" className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
                 <XIcon className="h-5 w-5" />
               </button>
             </div>
@@ -949,10 +2247,10 @@
               <div className="mt-4 space-y-3.5">
                 <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50 p-3.5 text-sm font-bold text-emerald-800 ring-1 ring-emerald-200">
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
-                  <span>{receipt.scheduledCount} Daily Reminders Scheduled ({receipt.mode})</span>
+                  <span>{receipt.scheduledCount} {t.remScheduled} ({receipt.mode})</span>
                 </div>
                 <p className="text-xs font-medium text-slate-500">
-                  Session ID: <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-700">{receipt.sessionId}</code>
+                  {t.sessionId} <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-700">{receipt.sessionId}</code>
                 </p>
                 <ul className="max-h-56 space-y-2 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
                   {receipt.previewMessages.map((m, i) => (
@@ -962,15 +2260,16 @@
                   ))}
                 </ul>
                 <button type="button" onClick={handleClose} className="w-full rounded-xl bg-brand-700 py-3 text-sm font-bold text-white transition hover:bg-brand-800">
-                  Done
+                  {t.doneBtn}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="mt-4 space-y-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">Mobile Number (with country code)</label>
+                  <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">{t.mobileLabel}</label>
                   <input
                     type="tel"
+                    dir="ltr"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -1007,7 +2306,7 @@
                   disabled={submitting}
                   className="w-full rounded-xl bg-brand-700 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-800 disabled:opacity-50"
                 >
-                  {submitting ? 'Scheduling...' : 'Activate Daily Reminders'}
+                  {submitting ? t.scheduling : t.activateRem}
                 </button>
 
                 <button
@@ -1016,7 +2315,7 @@
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
                 >
                   <CalendarPlus className="h-4 w-4 text-brand-600" />
-                  Or Download Free Phone Calendar Alarms (.ics)
+                  {t.orDownloadIcs}
                 </button>
               </form>
             )}
@@ -1025,25 +2324,25 @@
       );
     }
 
-    function EmptyStatePanel({ onSamplePreset }) {
+    function EmptyStatePanel({ onSamplePreset, t }) {
       const capabilities = [
         {
           icon: <Pill className="h-5 w-5 text-brand-600" />,
           bg: 'bg-brand-50',
-          title: 'Handwriting → Generic Salt',
-          desc: 'Translates Indian prescription abbreviations (OD, BD, AC, PC) and brand names into verified generic salts & RxNorm IDs.',
+          title: t.cap1Title,
+          desc: t.cap1Desc,
         },
         {
           icon: <ShieldCheck className="h-5 w-5 text-rose-600" />,
           bg: 'bg-rose-50',
-          title: 'Zero-Hallucination Safety Shield',
-          desc: 'Deterministic clinical rules + OpenFDA cross-checks catch dangerous clashes like Warfarin + Ibuprofen automatically.',
+          title: t.cap2Title,
+          desc: t.cap2Desc,
         },
         {
           icon: <Volume2 className="h-5 w-5 text-sky-600" />,
           bg: 'bg-sky-50',
-          title: '12 Indian Languages + Voice',
-          desc: 'Read clear visual dose schedules or listen to plain-language spoken guidance in Hindi, Bengali, Tamil, Telugu, Marathi & more.',
+          title: t.cap3Title,
+          desc: t.cap3Desc,
         },
       ];
 
@@ -1051,13 +2350,13 @@
         <div className="rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-soft sm:p-8">
           <div className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-800 ring-1 ring-brand-200/70">
             <Sparkles className="h-3.5 w-3.5" />
-            Ready to Decode
+            {t.readyBadge}
           </div>
           <h2 className="mt-3 font-display text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-            Your decoded report &amp; safety check will appear here
+            {t.emptyTitle}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Scan a handwritten doctor’s prescription or a diagnostic blood test report on the left—or launch one of the interactive clinical demos below.
+            {t.emptySubtitle}
           </p>
 
           <div className="mt-6 space-y-3.5">
@@ -1075,20 +2374,20 @@
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-5">
-            <span className="text-xs font-bold text-slate-400">Quick preview:</span>
+            <span className="text-xs font-bold text-slate-400">{t.quickPreview}</span>
             <button
               type="button"
               onClick={() => onSamplePreset('rx_warf_brufen')}
               className="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100"
             >
-              Try Drug Clash Demo <ArrowRight className="h-3.5 w-3.5" />
+              {t.tryDrugDemo} <ArrowRight className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
               onClick={() => onSamplePreset('lab_hba1c')}
               className="inline-flex items-center gap-1.5 rounded-xl bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-800 ring-1 ring-brand-200 transition hover:bg-brand-100"
             >
-              Try Blood Test Demo <ArrowRight className="h-3.5 w-3.5" />
+              {t.tryLabDemo} <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
@@ -1097,7 +2396,7 @@
 
     function App() {
       const [mode, setMode] = useState('auto');
-      const [language, setLanguage] = useState('hi');
+      const [language, setLanguage] = useState(detectInitialLanguage);
       const [largeText, setLargeText] = useState(false);
       const [loading, setLoading] = useState(false);
       const [error, setError] = useState('');
@@ -1109,7 +2408,18 @@
       const uploadInputRef = useRef(null);
       const resultsRef = useRef(null);
 
+      const langMeta = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
+      const t = UI_TRANSLATIONS[language] || UI_TRANSLATIONS.en;
       const activeVoiceSummary = buildVoiceSummary(result, language);
+
+      useEffect(() => {
+        document.documentElement.lang = language;
+        document.documentElement.dir = langMeta.dir || 'ltr';
+        document.title = `MedSaarthi — ${t.appSubtitle}`;
+        try {
+          localStorage.setItem('medsaarthi_lang', language);
+        } catch {}
+      }, [language, langMeta.dir, t.appSubtitle]);
 
       const scrollToResultsOnMobile = () => {
         if (window.innerWidth < 1024 && resultsRef.current) {
@@ -1161,7 +2471,7 @@
 
       const handleFileUpload = async (file) => {
         if (!file || (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|heic)$/i.test(file.name))) {
-          setError('Please select a valid image file (JPG, PNG, or WebP).');
+          setError(t.invalidFile);
           return;
         }
         setLoading(true);
@@ -1181,7 +2491,7 @@
       };
 
       return (
-        <div className={`min-h-screen flex flex-col ${largeText ? 'large-text-mode' : ''}`}>
+        <div dir={langMeta.dir || 'ltr'} className={`min-h-screen flex flex-col ${largeText ? 'large-text-mode' : ''}`}>
           {/* Top Glassmorphic Navbar */}
           <header className="no-print sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-lg">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -1198,7 +2508,7 @@
                     Med<span className="text-brand-700">Saarthi</span>
                   </h1>
                   <p className="text-[11px] font-medium text-slate-500">
-                    Multilingual Prescription &amp; Lab Companion
+                    {t.appSubtitle}
                   </p>
                 </div>
               </div>
@@ -1206,29 +2516,28 @@
               <div className="flex flex-wrap items-center gap-2">
                 <span className="hidden items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-800 ring-1 ring-brand-200/70 md:inline-flex">
                   <Lock className="h-3.5 w-3.5" />
-                  Zero-Storage Privacy
+                  {t.zeroStorage}
                 </span>
 
                 <button
                   type="button"
                   onClick={() => setLargeText((v) => !v)}
-                  title="Toggle larger text for easier reading"
                   className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                     largeText
                       ? 'border-brand-600 bg-brand-700 text-white'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  {largeText ? 'A− Normal' : 'A+ Larger Text'}
+                  {largeText ? t.normalText : t.largerText}
                 </button>
 
                 <div className="relative flex items-center">
-                  <Globe className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-brand-700" />
+                  <Globe className="pointer-events-none absolute start-2.5 h-3.5 w-3.5 text-brand-700" />
                   <select
-                    aria-label="Select regional language"
+                    aria-label="Select language"
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="rounded-xl border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs font-bold text-slate-800 shadow-sm focus:border-brand-600 focus:outline-none sm:text-sm"
+                    className="rounded-xl border border-slate-300 bg-white py-1.5 ps-8 pe-3 text-xs font-bold text-slate-800 shadow-sm focus:border-brand-600 focus:outline-none sm:text-sm"
                   >
                     {LANGUAGES.map((l) => (
                       <option key={l.code} value={l.code}>{l.label}</option>
@@ -1247,9 +2556,9 @@
                 {/* Mode Segmented Control */}
                 <div role="tablist" aria-label="Document mode" className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-soft">
                   {[
-                    { id: 'auto', label: 'Auto Detect', icon: <Sparkles className="h-4 w-4" /> },
-                    { id: 'prescription', label: 'Prescription', icon: <FileText className="h-4 w-4" /> },
-                    { id: 'lab', label: 'Lab Report', icon: <FlaskConical className="h-4 w-4" /> },
+                    { id: 'auto', label: t.tabAuto, icon: <Sparkles className="h-4 w-4" /> },
+                    { id: 'prescription', label: t.tabRx, icon: <FileText className="h-4 w-4" /> },
+                    { id: 'lab', label: t.tabLab, icon: <FlaskConical className="h-4 w-4" /> },
                   ].map((tab) => {
                     const active = mode === tab.id;
                     return (
@@ -1284,7 +2593,6 @@
                         : 'border-brand-500/40 bg-gradient-to-b from-brand-50/70 to-white'
                     }`}
                   >
-                    {/* Subtle Scanner Corner Accents */}
                     <div className="scanner-corners pointer-events-none absolute left-3 top-3 h-4 w-4 rounded-tl-md border-l-2 border-t-2 border-brand-600" />
                     <div className="scanner-corners pointer-events-none absolute right-3 top-3 h-4 w-4 rounded-tr-md border-r-2 border-t-2 border-brand-600" />
                     <div className="scanner-corners pointer-events-none absolute bottom-3 left-3 h-4 w-4 rounded-bl-md border-b-2 border-l-2 border-brand-600" />
@@ -1295,10 +2603,10 @@
                     </div>
 
                     <h2 className="mt-3.5 font-display text-lg font-extrabold tracking-tight text-slate-900">
-                      Scan Prescription or Lab Report
+                      {t.scanTitle}
                     </h2>
                     <p className="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">
-                      Works on handwritten Indian prescriptions &amp; printed diagnostic blood panels
+                      {t.scanSubtitle}
                     </p>
 
                     <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -1308,7 +2616,7 @@
                         onClick={() => setCameraOpen(true)}
                         className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-800 active:scale-95 disabled:opacity-50"
                       >
-                        <Camera className="h-4 w-4" /> Open Camera
+                        <Camera className="h-4 w-4" /> {t.openCamera}
                       </button>
                       <button
                         type="button"
@@ -1316,12 +2624,12 @@
                         onClick={() => uploadInputRef.current?.click()}
                         className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-800 shadow-sm transition hover:bg-slate-50 active:scale-95 disabled:opacity-50"
                       >
-                        <Upload className="h-4 w-4 text-brand-700" /> Upload Photo
+                        <Upload className="h-4 w-4 text-brand-700" /> {t.uploadPhoto}
                       </button>
                     </div>
 
                     <p className="mt-3 text-[11px] font-medium text-slate-400">
-                      Or drag &amp; drop a JPG / PNG image anywhere here
+                      {t.dragDrop}
                     </p>
 
                     <input
@@ -1338,9 +2646,9 @@
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                         <Zap className="h-3.5 w-3.5 text-amber-500" />
-                        1-Click Demo Presets
+                        {t.demoHeader}
                       </span>
-                      <span className="text-[11px] font-medium text-slate-400">No photo needed</span>
+                      <span className="text-[11px] font-medium text-slate-400">{t.noPhotoNeeded}</span>
                     </div>
 
                     <div className="mt-2.5 space-y-2">
@@ -1348,34 +2656,34 @@
                         type="button"
                         disabled={loading}
                         onClick={() => handleSamplePreset('rx_warf_brufen')}
-                        className="group flex w-full items-center justify-between rounded-xl border border-rose-200 bg-rose-50/50 px-3.5 py-3 text-left transition hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
+                        className="group flex w-full items-center justify-between rounded-xl border border-rose-200 bg-rose-50/50 px-3.5 py-3 text-start transition hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
                       >
                         <div>
                           <span className="block font-display text-xs font-extrabold text-rose-800 sm:text-sm">
-                            Sample Rx: Warf + Brufen Clash
+                            {t.sampleRxTitle}
                           </span>
                           <span className="text-[11px] font-medium text-rose-700/80">
-                            Triggers Critical Bleeding Safety Shield
+                            {t.sampleRxSub}
                           </span>
                         </div>
-                        <ArrowRight className="h-4 w-4 text-rose-500 transition group-hover:translate-x-0.5" />
+                        <ArrowRight className="h-4 w-4 shrink-0 text-rose-500 transition group-hover:translate-x-0.5" />
                       </button>
 
                       <button
                         type="button"
                         disabled={loading}
                         onClick={() => handleSamplePreset('lab_hba1c')}
-                        className="group flex w-full items-center justify-between rounded-xl border border-brand-200 bg-brand-50/50 px-3.5 py-3 text-left transition hover:border-brand-300 hover:bg-brand-50 disabled:opacity-50"
+                        className="group flex w-full items-center justify-between rounded-xl border border-brand-200 bg-brand-50/50 px-3.5 py-3 text-start transition hover:border-brand-300 hover:bg-brand-50 disabled:opacity-50"
                       >
                         <div>
                           <span className="block font-display text-xs font-extrabold text-brand-900 sm:text-sm">
-                            Sample Lab: HbA1c 8.4% Panel
+                            {t.sampleLabTitle}
                           </span>
                           <span className="text-[11px] font-medium text-brand-800/80">
-                            Visual ranges + plain-language action step
+                            {t.sampleLabSub}
                           </span>
                         </div>
-                        <ArrowRight className="h-4 w-4 text-brand-600 transition group-hover:translate-x-0.5" />
+                        <ArrowRight className="h-4 w-4 shrink-0 text-brand-600 transition group-hover:translate-x-0.5" />
                       </button>
                     </div>
                   </div>
@@ -1385,7 +2693,7 @@
                 <div className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white/75 p-3.5 text-xs text-slate-600">
                   <Lock className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
                   <p className="leading-relaxed">
-                    <strong className="text-slate-800">Ephemeral Privacy:</strong> Uploaded photos are decoded in temporary serverless memory and automatically purged right after analysis.
+                    <strong className="text-slate-800">{t.privacyTitle}</strong> {t.privacyDesc}
                   </p>
                 </div>
               </div>
@@ -1398,15 +2706,15 @@
                       <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-brand-200 border-t-brand-700" />
                     </div>
                     <h3 className="mt-4 font-display text-base font-extrabold text-slate-900">
-                      Analyzing Medical Document…
+                      {t.analyzingTitle}
                     </h3>
                     <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-                      Extracting handwriting, checking deterministic RxNorm &amp; OpenFDA safety rules, and preparing voice guidance
+                      {t.analyzingDesc}
                     </p>
                     <div className="mx-auto mt-5 grid max-w-sm grid-cols-3 gap-2 text-[11px] font-semibold text-brand-800">
-                      <span className="rounded-lg bg-brand-50 py-1.5">1. Vision OCR</span>
-                      <span className="rounded-lg bg-brand-50 py-1.5">2. Safety Rules</span>
-                      <span className="rounded-lg bg-brand-50 py-1.5">3. Regional Voice</span>
+                      <span className="rounded-lg bg-brand-50 py-1.5">{t.step1}</span>
+                      <span className="rounded-lg bg-brand-50 py-1.5">{t.step2}</span>
+                      <span className="rounded-lg bg-brand-50 py-1.5">{t.step3}</span>
                     </div>
                   </div>
                 )}
@@ -1415,14 +2723,14 @@
                   <div role="alert" className="flex items-start gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-800 shadow-sm">
                     <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
                     <div>
-                      <p className="font-bold">Could not complete scan</p>
+                      <p className="font-bold">{t.errorTitle}</p>
                       <p className="mt-0.5 text-xs font-medium text-red-700 sm:text-sm">{error}</p>
                     </div>
                   </div>
                 )}
 
                 {!loading && !result && (
-                  <EmptyStatePanel onSamplePreset={handleSamplePreset} />
+                  <EmptyStatePanel onSamplePreset={handleSamplePreset} t={t} />
                 )}
 
                 {result && !loading && (
@@ -1437,7 +2745,7 @@
                         </span>
                         <span className="inline-flex items-center gap-1 text-emerald-700">
                           <Trash2 className="h-3.5 w-3.5" />
-                          Photo Purged
+                          {t.photoPurged}
                         </span>
                       </div>
 
@@ -1447,14 +2755,14 @@
                           onClick={() => window.print()}
                           className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
                         >
-                          <Printer className="h-3.5 w-3.5" /> Print
+                          <Printer className="h-3.5 w-3.5" /> {t.printBtn}
                         </button>
                         <button
                           type="button"
                           onClick={() => { setResult(null); setError(''); }}
                           className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
                         >
-                          <RotateCcw className="h-3.5 w-3.5" /> Clear
+                          <RotateCcw className="h-3.5 w-3.5" /> {t.clearBtn}
                         </button>
                       </div>
                     </div>
@@ -1464,6 +2772,7 @@
                         prescription={result.prescription}
                         voiceSummary={activeVoiceSummary}
                         onOpenReminders={() => setReminderOpen(true)}
+                        t={t}
                       />
                     )}
 
@@ -1471,6 +2780,7 @@
                       <LabReportView
                         labReport={result.labReport}
                         voiceSummary={activeVoiceSummary}
+                        t={t}
                       />
                     )}
                   </>
@@ -1484,6 +2794,7 @@
             onClose={() => setCameraOpen(false)}
             onCaptureBase64={submitBase64Image}
             onFallbackFile={() => uploadInputRef.current?.click()}
+            t={t}
           />
 
           <ReminderModal
@@ -1491,13 +2802,14 @@
             onClose={() => setReminderOpen(false)}
             medications={result?.prescription?.medications || []}
             language={language}
+            t={t}
           />
 
           <footer className="mt-auto border-t border-slate-200/80 bg-white/70">
             <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-4 py-4 text-center text-xs text-slate-500">
               <Info className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               <span>
-                <strong className="text-slate-700">Medical Disclaimer:</strong> Informational aid only — confirm all prescriptions, dosages, interactions, and lab interpretations with a licensed doctor or pharmacist.
+                <strong className="text-slate-700">{t.disclaimerTitle}</strong> {t.disclaimerBody}
               </span>
             </div>
           </footer>
