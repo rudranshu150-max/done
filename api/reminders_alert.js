@@ -1,4 +1,4 @@
-// MedSaarthi Dose Reminder & Schedule Sender — Vonage Messages API Sandbox
+
 // Endpoint: POST /api/reminders
 // Called by ReminderModal in index.html with { phone, channel, language, medications }
 
