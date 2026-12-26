@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>MedSaarthi — Prescription &amp; Lab Report Decoder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-[#f8fafc] text-slate-900">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useRef, useEffect } = React;
+
+    const Icon = ({ className = "h-4 w-4", children }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        {children}
+      </svg>
+    );
+
+    const Camera = ({ className }) => <Icon className={className}><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></Icon>;
+    const Upload = ({ className }) => <Icon className={className}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></Icon>;
+    const ShieldAlert = ({ className }) => <Icon className={className}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></Icon>;
+    const ShieldCheck = ({ className }) => <Icon className={className}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></Icon>;
+    const AlertTriangle = ({ className }) => <Icon className={className}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><line x1="12" x2="12" y1="9" y2="13" /><line x1="12" x2="12.01" y1="17" y2="17" /></Icon>;
+    const Volume2 = ({ className }) => <Icon className={className}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></Icon>;
+    const Square = ({ className }) => <Icon className={className}><rect width="14" height="14" x="5" y="5" rx="2" fill="currentColor" /></Icon>;
+    const Bell = ({ className }) => <Icon className={className}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></Icon>;
+    const Lock = ({ className }) => <Icon className={className}><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></Icon>;
+    const Sparkles = ({ className }) => <Icon className={className}><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" /></Icon>;
+    const FileText = ({ className }) => <Icon className={className}><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><line x1="16" x2="8" y1="13" y2="13" /><line x1="16" x2="8" y1="17" y2="17" /></Icon>;
+    const FlaskConical = ({ className }) => <Icon className={className}><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" /><path d="M8.5 2h7" /><path d="M7 16h10" /></Icon>;
+    const XIcon = ({ className }) => <Icon className={className}><line x1="18" x2="6" y1="6" y2="18" /><line x1="6" x2="18" y1="6" y2="18" /></Icon>;
+    const CheckCircle2 = ({ className }) => <Icon className={className}><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></Icon>;
+    const Zap = ({ className }) => <Icon className={className}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></Icon>;
+    const Trash2 = ({ className }) => <Icon className={className}><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></Icon>;
+    const MessageSquare = ({ className }) => <Icon className={className}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></Icon>;
+    const Smartphone = ({ className }) => <Icon className={className}><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><line x1="12" x2="12.01" y1="18" y2="18" /></Icon>;
+    const Info = ({ className }) => <Icon className={className}><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="16" y2="12" /><line x1="12" x2="12.01" y1="8" y2="8" /></Icon>;
+
+    const LANGUAGES = [
+      { code: 'hi', label: 'हिन्दी (Hindi)', speechCode: 'hi-IN' },
+      { code: 'en', label: 'English', speechCode: 'en-IN' },
+      { code: 'bn', label: 'বাংলা (Bengali)', speechCode: 'bn-IN' },
+      { code: 'te', label: 'తెలుగు (Telugu)', speechCode: 'te-IN' },
+      { code: 'mr', label: 'मराठी (Marathi)', speechCode: 'mr-IN' },
+      { code: 'ta', label: 'தமிழ் (Tamil)', speechCode: 'ta-IN' },
+      { code: 'gu', label: 'ગુજરાતી (Gujarati)', speechCode: 'gu-IN' },
+      { code: 'kn', label: 'ಕನ್ನಡ (Kannada)', speechCode: 'kn-IN' },
+      { code: 'ml', label: 'മലയാളം (Malayalam)', speechCode: 'ml-IN' },
+      { code: 'pa', label: 'ਪੰਜਾਬੀ (Punjabi)', speechCode: 'pa-IN' },
+      { code: 'or', label: 'ଓଡ଼ିଆ (Odia)', speechCode: 'or-IN' },
+      { code: 'ur', label: 'اردو (Urdu)', speechCode: 'ur-IN' },
+    ];
+
+    const VOICE_TEMPLATES = {
+      rx_critical: {
+        hi: (a, b) => `सावधान! ${a} और ${b} साथ लेने से गंभीर ब्लीडिंग या साइड इफेक्ट का खतरा है। इन्हें साथ लेने से पहले तुरंत अपने डॉक्टर से सलाह लें।`,
+        en: (a, b) => `Warning! Taking ${a} and ${b} together carries a critical interaction risk. Consult your doctor immediately before taking them together.`,
+        bn: (a, b) => `সতর্কতা! ${a} এবং ${b} একসাথে খেলে গুরুতর পার্শ্বপ্রতিক্রিয়ার ঝুঁকি রয়েছে। অবিলম্বে ডাক্তারের পরামর্শ নিন।`,
+        te: (a, b) => `హెచ్చరిక! ${a} మరియు ${b} కలిపి తీసుకోవడం వల్ల తీవ్రమైన ప్రమాదం ఉంది. వెంటనే డాక్టర్‌ను సంప్రదించండి.`,
+        mr: (a, b) => `सावधान! ${a} आणि ${b} एकत्र घेतल्याने गंभीर धोका आहे. ताबडतोब डॉक्टरांचा सल्ला घ्या.`,
+        ta: (a, b) => `எச்சரிக்கை! ${a} மற்றும் ${b} ஒன்றாக எடுத்துக்கொள்வதால் கடுமையான அபாயம் உள்ளது. உடனடியாக மருத்துவரை அணுகவும்.`,
+        gu: (a, b) => `સાવધાન! ${a} અને ${b} સાથે લેવાથી ગંભીર જોખમ છે. તરત જ ડૉક્ટરની સલાહ લો.`,
+        kn: (a, b) => `ಎಚ್ಚರಿಕೆ! ${a} ಮತ್ತು ${b} ಒಟ್ಟಿಗೆ ತೆಗೆದುಕೊಳ್ಳುವುದರಿಂದ ತೀವ್ರ ಅಪಾಯವಿದೆ. ತಕ್ಷಣ ವೈದ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಿ.`,
+        ml: (a, b) => `മുന്നറിയിപ്പ്! ${a}, ${b} എന്നിവ ഒരുമിച്ച് കഴിക്കുന്നത് ഗുരുതരമായ അപകടത്തിന് കാരണമാകും. ഉടൻ ഡോക്ടറെ സമീപിക്കുക.`,
+        pa: (a, b) => `ਸਾਵਧਾਨ! ${a} ਅਤੇ ${b} ਇਕੱਠੇ ਲੈਣ ਨਾਲ ਗੰਭੀਰ ਖ਼ਤਰਾ ਹੈ। ਤੁਰੰਤ ਡਾਕਟਰ ਨਾਲ ਸਲਾਹ ਕਰੋ।`,
+        or: (a, b) => `ସତର୍କତା! ${a} ଏବଂ ${b} ଏକାଠି ଖାଇବା ଦ୍ୱାରା ଗୁରୁତର ଆଶଙ୍କା ଅଛି। ତୁରନ୍ତ ଡାକ୍ତରଙ୍କ ପରାମର୍ଶ ନିଅନ୍ତୁ।`,
+        ur: (a, b) => `خبردار! ${a} اور ${b} ایک ساتھ لینے سے شدید خطرہ ہے۔ فوراً اپنے ڈاکٹر سے مشورہ کریں۔`,
+      },
+      rx_safe: {
+        hi: (list) => `आपके पर्चे में ${list} दवाइयाँ पहचानी गई हैं। कृपया स्क्रीन पर दिए सुबह, दोपहर और रात के समय के अनुसार दवा लें।`,
+        en: (list) => `Decoded medicines: ${list}. Follow the morning, afternoon, and night schedule shown and confirm with your pharmacist.`,
+        bn: (list) => `আপনার প্রেসক্রিপশনে ${list} ওষুধ শনাক্ত হয়েছে। স্ক্রিনে দেখানো সময় অনুযায়ী ওষুধ খান।`,
+        te: (list) => `మీ ప్రిస్క్రిప్షన్‌లో ${list} మందులు గుర్తించబడ్డాయి. స్క్రీన్‌పై చూపిన సమయపట్టిక ప్రకారం వేసుకోండి.`,
+        mr: (list) => `तुमच्या प्रिस्क्रिप्शनमध्ये ${list} औषधे ओळखली गेली आहेत. स्क्रीनवरील वेळापत्रकानुसार औषध घ्या.`,
+        ta: (list) => `உங்கள் மருந்துச்சீட்டில் ${list} மருந்துகள் கண்டறியப்பட்டுள்ளன. திரையில் உள்ள அட்டவணைப்படி எடுத்துக்கொள்ளுங்கள்.`,
+        gu: (list) => `તમારા પ્રિस्ક્રિપ્શનમાં ${list} દવાઓ ઓળખાઈ છે. સ્ક્રીન પર આપેલા સમય મુજબ દવા લો.`,
+        kn: (list) => `ನಿಮ್ಮ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ನಲ್ಲಿ ${list} ಔಷಧಗಳನ್ನು ಗುರುತಿಸಲಾಗಿದೆ. ಪರದೆಯ ಮೇಲಿನ ವೇಳಾಪಟ್ಟಿಯಂತೆ ತೆಗೆದುಕೊಳ್ಳಿ.`,
+        ml: (list) => `നിങ്ങളുടെ കുറിപ്പടിയിൽ ${list} മരുന്നുകൾ കണ്ടെത്തി. സ്ക്രീനിൽ കാണിച്ചിരിക്കുന്ന സമയക്രമം പാലിക്കുക.`,
+        pa: (list) => `ਤੁਹਾਡੇ ਪਰਚੇ ਵਿੱਚ ${list} ਦਵਾਈਆਂ ਪਛਾਣੀਆਂ ਗਈਆਂ ਹਨ। ਸਕ੍ਰੀਨ 'ਤੇ ਦਿੱਤੇ ਸਮੇਂ ਅਨੁਸਾਰ ਦਵਾਈ ਲਓ।`,
+        or: (list) => `ଆପଣଙ୍କ ପ୍ରେସକ୍ରିପସନରେ ${list} ଔଷଧ ଚିହ୍ନଟ ହୋଇଛି। ସ୍କ୍ରିନରେ ଥିବା ସମୟ ଅନୁଯାୟୀ ଖାଆନ୍ତୁ।`,
+        ur: (list) => `آپ کے نسخے میں ${list} دوائیاں شناخت کی گئی ہیں۔ اسکرین پر دیے گئے شیڈول کے مطابق دوا لیں۔`,
+      },
+      lab_sample: {
+        hi: () => `आपकी लैब रिपोर्ट का सरल सारांश: 3 महीने की औसत शुगर (HbA1c) बढ़ी हुई है, जबकि किडनी की कार्यक्षमता सामान्य है। कृपया 7 दिनों के भीतर अपने डॉक्टर से दवा की खुराक की समीक्षा करें।`,
+        en: (summary, next) => `${summary} ${next}`,
+        bn: () => `আপনার ল্যাব রিপোর্টে ৩ মাসের গড় সুগার (HbA1c) বেশি, তবে কিডনির কার্যক্ষমতা স্বাভাবিক। ৭ দিনের মধ্যে ডাক্তারের সাথে পরামর্শ করুন।`,
+        te: () => `మీ ల్యాబ్ రిపోర్టులో 3 నెలల సగటు షుగర్ (HbA1c) ఎక్కువగా ఉంది, కిడ్నీ పనితీరు సాధారణంగా ఉంది. 7 రోజుల్లో డాక్టర్‌ను సంప్రదించండి.`,
+        mr: () => `तुमच्या लॅब रिपोर्टमध्ये ३ महिन्यांची सरासरी साखर (HbA1c) वाढलेली आहे, तर किडनीचे कार्य सामान्य आहे. ७ दिवसांत डॉक्टरांचा सल्ला घ्या.`,
+        ta: () => `உங்கள் ஆய்வக அறிக்கையில் 3 மாத சராசரி சர்க்கரை (HbA1c) அதிகமாக உள்ளது, சிறுநீரக செயல்பாடு சாதாரணமாக உள்ளது. 7 நாட்களுக்குள் மருத்துவரை அணுகவும்.`,
+        gu: () => `તમારા લેબ રિપોર્ટમાં 3 મહિનાની સરેરાશ સુગર (HbA1c) વધારે છે, જ્યારે કિડનીનું કાર્ય સામાન્ય છે. 7 દિવસમાં ડૉક્ટરની સલાહ લો.`,
+        kn: () => `ನಿಮ್ಮ ಲ್ಯಾಬ್ ವರದಿಯಲ್ಲಿ 3 ತಿಂಗಳ ಸರಾಸರಿ ಸಕ್ಕರೆ (HbA1c) ಹೆಚ್ಚಾಗಿದೆ, ಮೂತ್ರಪಿಂಡದ ಕಾರ್ಯ ಸಾಮಾನ್ಯವಾಗಿದೆ. 7 ದಿನಗಳಲ್ಲಿ ವೈದ್ಯರನ್ನು ಭೇಟಿ ಮಾಡಿ.`,
+        ml: () => `നിങ്ങളുടെ ലാബ് റിപ്പോർട്ടിൽ 3 മാസത്തെ ശരാശരി പഞ്ചസാര (HbA1c) കൂടുതലാണ്, വൃക്കയുടെ പ്രവർത്തനം സാധാരണമാണ്. 7 ദിവസത്തിനുള്ളിൽ ഡോക്ടറെ കാണുക.`,
+        pa: () => `ਤੁਹਾਡੀ ਲੈਬ ਰਿਪੋਰਟ ਵਿੱਚ 3 ਮਹੀਨੇ ਦੀ ਔਸਤ ਸ਼ੂਗਰ (HbA1c) ਵਧੀ ਹੋਈ ਹੈ, ਜਦਕਿ ਕਿਡਨੀ ਦਾ ਕੰਮ ਆਮ ਹੈ। 7 ਦਿਨਾਂ ਦੇ ਅੰਦਰ ਡਾਕਟਰ ਨਾਲ ਸਲਾਹ ਕਰੋ।`,
+        or: () => `ଆପଣଙ୍କ ଲ୍ୟାବ୍ ରିପୋର୍ଟରେ 3 ମାସର ହାରାହାରି ସୁଗାର (HbA1c) ଅଧିକ ଅଛି, କିନ୍ତୁ କିଡନୀ କାର୍ଯ୍ୟ ସାଧାରଣ ଅଛି। 7 ଦିନ ମଧ୍ୟରେ ଡାକ୍ତରଙ୍କୁ ଦେଖାନ୍ତୁ।`,
+        ur: () => `آپ کی لیب رپورٹ میں 3 ماہ کی اوسط شوگر (HbA1c) بڑھی ہوئی ہے، جبکہ گردے کی کارکردگی نارمل ہے۔ 7 دن کے اندر اپنے ڈاکٹر سے مشورہ کریں۔`,
+      },
+    };
+
+    function compressImageToJpegBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => {
+            const raw = String(reader.result || '').split(',')[1] || '';
+            resolve({ base64: raw, mimeType: file.type || 'image/jpeg' });
+          };
+          img.onload = () => {
+            const maxDim = 1280;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const ratio = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.80);
+            resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function buildVoiceSummary(result, language) {
+      if (!result) return null;
+      const langObj = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
+      let text = '';
+
+      if (result.detectedMode === 'prescription') {
+        const crit = result.prescription?.safetyShield?.interactions?.find((i) => i.severity === 'Critical');
+        const mod = result.prescription?.safetyShield?.interactions?.find((i) => i.severity === 'Moderate');
+        if (crit) {
+          const fn = VOICE_TEMPLATES.rx_critical[language] || VOICE_TEMPLATES.rx_critical.en;
+          text = fn(crit.drugA, crit.drugB);
+        } else if (mod) {
+          const fn = VOICE_TEMPLATES.rx_critical[language] || VOICE_TEMPLATES.rx_critical.en;
+          text = fn(mod.drugA, mod.drugB);
+        } else if (!result.isSample && result.localizedSummary && result.localizedSummaryLang === language) {
+          text = result.localizedSummary;
+        } else {
+          const names = (result.prescription?.medications || []).map((m) => m.genericSalt || m.brandName).join(', ');
+          const fn = VOICE_TEMPLATES.rx_safe[language] || VOICE_TEMPLATES.rx_safe.en;
+          text = fn(names || 'your prescribed medicines');
+        }
+      } else {
+        if (result.isSample) {
+          const fn = VOICE_TEMPLATES.lab_sample[language] || VOICE_TEMPLATES.lab_sample.en;
+          text = fn(result.labReport?.plainSummary || 'Lab report decoded.', result.labReport?.actionableNextStep || '');
+        } else if (result.localizedSummary && result.localizedSummaryLang === language) {
+          text = result.localizedSummary;
+        } else {
+          text = `${result.labReport?.plainSummary || 'Lab report decoded.'} ${result.labReport?.actionableNextStep || ''}`.trim();
+        }
+      }
+
+      return { language, text, speechCode: langObj.speechCode };
+    }
+
+    function AudioPlayer({ voiceSummary, compact = false }) {
+      const [playing, setPlaying] = useState(false);
+
+      useEffect(() => {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.getVoices();
+        }
+        return () => {
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+        };
+      }, [voiceSummary?.text, voiceSummary?.speechCode]);
+
+      if (!voiceSummary?.text) return null;
+
+      const handleToggle = () => {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+        if (playing) {
+          window.speechSynthesis.cancel();
+          setPlaying(false);
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(voiceSummary.text);
+        const targetLang = voiceSummary.speechCode || 'hi-IN';
+        utterance.lang = targetLang;
+        utterance.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const langPrefix = targetLang.split('-')[0].toLowerCase();
+        const bestVoice =
+          voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix));
+        if (bestVoice) utterance.voice = bestVoice;
+
+        utterance.onend = () => setPlaying(false);
+        utterance.onerror = () => setPlaying(false);
+        setPlaying(true);
+        window.speechSynthesis.speak(utterance);
+      };
+
+      if (compact) {
+        return (
+          <button
+            type="button"
+            onClick={handleToggle}
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800 active:scale-95"
+          >
+            {playing ? <Square className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            {playing ? 'Stop Voice' : 'Listen Alert'}
+          </button>
+        );
+      }
+
+      return (
+        <div className="rounded-2xl border-2 border-blue-600 bg-blue-50 p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-blue-800">
+              Regional Voice Guidance
+            </span>
+            <button
+              type="button"
+              onClick={handleToggle}
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800 active:scale-95"
+            >
+              {playing ? <Square className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              {playing ? '⏹ Stop Voice' : '🔊 Listen in Your Language'}
+            </button>
+          </div>
+          <p className="mt-3 text-base font-semibold leading-relaxed text-slate-900">
+            {voiceSummary.text}
+          </p>
+        </div>
+      );
+    }
+
+    function SafetyShield({ safetyShield, voiceSummary }) {
+      if (!safetyShield) return null;
+      const { overallSeverity, interactions = [] } = safetyShield;
+      const isCritical = overallSeverity === 'Critical';
+      const isModerate = overallSeverity === 'Moderate';
+
+      const containerStyle = isCritical
+        ? 'border-red-700 bg-red-50'
+        : isModerate
+          ? 'border-amber-600 bg-amber-50'
+          : 'border-emerald-700 bg-emerald-50';
+
+      const titleColor = isCritical
+        ? 'text-red-800'
+        : isModerate
+          ? 'text-amber-800'
+          : 'text-emerald-800';
+
+      return (
+        <section role="alert" className={`rounded-2xl border-[3px] p-4 shadow-sm sm:p-5 ${containerStyle}`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              {isCritical ? (
+                <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-red-700" />
+              ) : isModerate ? (
+                <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-700" />
+              ) : (
+                <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" />
+              )}
+              <div>
+                <h2 className={`text-base font-black tracking-tight sm:text-lg ${titleColor}`}>
+                  {isCritical
+                    ? '🚨 CRITICAL DRUG CLASH DETECTED'
+                    : isModerate
+                      ? '⚠️ MODERATE DRUG INTERACTION'
+                      : '✅ ZERO-HALLUCINATION SAFETY SHIELD: SAFE'}
+                </h2>
+                <p className="text-xs font-semibold text-slate-600">
+                  Verified deterministically via RxNorm + Clinical DDI Rules / OpenFDA
+                </p>
+              </div>
+            </div>
+            <AudioPlayer voiceSummary={voiceSummary} compact />
+          </div>
+
+          {interactions.length === 0 ? (
+            <p className="mt-3 text-sm font-medium text-emerald-900">
+              No known critical interactions found among the decoded medicines. Always verify final dosages with your pharmacist.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-3">
+              {interactions.map((item, idx) => (
+                <div
+                  key={idx}
+                  className={`rounded-xl border-l-4 bg-white p-3.5 shadow-sm ${
+                    item.severity === 'Critical' ? 'border-l-red-700' : 'border-l-amber-600'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center gap-2 text-base font-bold text-slate-900">
+                    <span>{item.drugA}</span>
+                    <span className="text-red-600">⚡</span>
+                    <span>{item.drugB}</span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white ${
+                        item.severity === 'Critical' ? 'bg-red-700' : 'bg-amber-600'
+                      }`}
+                    >
+                      {item.severity}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-sm text-slate-700">{item.mechanism}</p>
+                  <p className="mt-2 text-sm font-extrabold text-red-700">👉 {item.action}</p>
+                  <p className="mt-1 text-[11px] font-medium text-slate-500">Source: {item.source}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    function PrescriptionView({ prescription, voiceSummary, onOpenReminders }) {
+      if (!prescription) return null;
+      const { medications = [], safetyShield } = prescription;
+      const foodLabels = { before_food: 'Before food', after_food: 'After food', anytime: 'Anytime' };
+      const slots = [
+        { key: 'morning', icon: '☀', label: 'Morning' },
+        { key: 'afternoon', icon: '🌤', label: 'Afternoon' },
+        { key: 'night', icon: '☾', label: 'Night' },
+      ];
+
+      return (
+        <div className="space-y-4">
+          <SafetyShield safetyShield={safetyShield} voiceSummary={voiceSummary} />
+          <AudioPlayer voiceSummary={voiceSummary} />
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <h2 className="text-lg font-extrabold text-slate-900">
+              💊 Decoded Medicines &amp; Visual Schedule
+            </h2>
+            <button
+              type="button"
+              onClick={onOpenReminders}
+              className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-green-700 active:scale-95"
+            >
+              <Bell className="h-4 w-4" />
+              Set WhatsApp / SMS Reminders
+            </button>
+          </div>
+
+          <div className="space-y-3.5">
+            {medications.map((med, idx) => (
+              <article
+                key={idx}
+                className={`rounded-2xl border-2 bg-white p-4 shadow-sm ${
+                  med.needsVerification ? 'border-amber-500' : 'border-slate-200'
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-medium italic text-slate-500">Rx text: “{med.rawText}”</p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <span className="rounded-lg bg-slate-200 px-2.5 py-0.5 text-sm font-bold text-slate-800">
+                        {med.brandName}
+                      </span>
+                      <span className="font-bold text-slate-400">→</span>
+                      <strong className="text-base font-extrabold text-teal-800 sm:text-lg">
+                        {med.genericSalt} <span className="text-slate-700">{med.strength}</span>
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {med.rxcui && (
+                      <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700">
+                        RxCUI: {med.rxcui}
+                      </span>
+                    )}
+                    <span
+                      className={`rounded-md px-2 py-1 text-xs font-extrabold ${
+                        med.needsVerification ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      {Math.round((med.confidence || 0) * 100)}% match
+                    </span>
+                  </div>
+                </div>
+
+                {med.needsVerification && (
+                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-400 bg-amber-50 p-2.5 text-xs font-bold text-amber-900">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                    <span>Low handwriting confidence — please confirm this medicine &amp; dosage with a licensed pharmacist before taking.</span>
+                  </div>
+                )}
+
+                <div className="mt-3.5 grid grid-cols-3 gap-2.5">
+                  {slots.map((slot) => {
+                    const entry = med.schedule?.[slot.key];
+                    const active = Boolean(entry?.take);
+                    return (
+                      <div
+                        key={slot.key}
+                        className={`rounded-xl border-2 p-2.5 text-center ${
+                          active ? 'border-teal-700 bg-teal-50' : 'border-slate-200 bg-slate-50 opacity-50'
+                        }`}
+                      >
+                        <div className="text-2xl leading-none">{slot.icon}</div>
+                        <div className="mt-1.5 text-xs font-extrabold text-slate-900 sm:text-sm">{slot.label}</div>
+                        <div className={`mt-0.5 text-[11px] font-bold sm:text-xs ${active ? 'text-teal-800' : 'text-slate-500'}`}>
+                          {active ? foodLabels[entry.foodCue] || 'Take dose' : 'Skip'}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {(med.durationDays || med.notes) && (
+                  <div className="mt-3 flex flex-wrap gap-3 border-t border-slate-100 pt-2.5 text-xs font-medium text-slate-600">
+                    {med.durationDays && <span>📅 {med.durationDays} days</span>}
+                    {med.notes && <span>📝 {med.notes}</span>}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function LabReportView({ labReport, voiceSummary }) {
+      if (!labReport) return null;
+      const { markers = [], plainSummary, actionableNextStep } = labReport;
+
+      const getPinPosition = (marker) => {
+        const { value, refMin = 0, refMax = 100 } = marker;
+        const span = Math.max(refMax - refMin, 1);
+        const lowBound = refMin - span * 0.6;
+        const highBound = refMax + span * 0.6;
+        const pct = ((value - lowBound) / (highBound - lowBound)) * 100;
+        return Math.max(4, Math.min(96, pct));
+      };
+
+      return (
+        <div className="space-y-4">
+          <section className="rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <h2 className="text-lg font-extrabold text-slate-900">🩺 Plain-Language Summary</h2>
+            <p className="mt-2 text-base font-medium leading-relaxed text-slate-800">{plainSummary}</p>
+            <div className="mt-3 rounded-xl border-l-4 border-l-teal-700 bg-teal-50 p-3 text-sm font-semibold text-teal-950">
+              <span className="font-extrabold">Actionable Next Step:</span> {actionableNextStep}
+            </div>
+            <div className="mt-4">
+              <AudioPlayer voiceSummary={voiceSummary} />
+            </div>
+          </section>
+
+          <div className="space-y-3.5">
+            {markers.map((marker, idx) => {
+              const status = marker.status || 'Normal';
+              const arrow = status === 'High' || status === 'Critical' ? '▲' : status === 'Low' ? '▼' : '●';
+              const badgeStyle =
+                status === 'Normal'
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : status === 'Critical'
+                    ? 'bg-red-100 text-red-800'
+                    : 'bg-amber-100 text-amber-800';
+              const pinLeft = getPinPosition(marker);
+
+              return (
+                <article key={idx} className="rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base font-extrabold text-slate-900">{marker.name}</h3>
+                    <span className={`rounded-full px-3 py-1 text-xs font-extrabold sm:text-sm ${badgeStyle}`}>
+                      {arrow} {marker.value} {marker.unit} ({status})
+                    </span>
+                  </div>
+
+                  <div className="mt-4">
+                    <div className="relative grid h-3.5 grid-cols-[20%_45%_22%_13%] rounded-full">
+                      <span className="rounded-l-full bg-blue-400" />
+                      <span className="bg-emerald-500" />
+                      <span className="bg-amber-500" />
+                      <span className="rounded-r-full bg-red-500" />
+                      <span
+                        className="absolute -top-1.5 h-6 w-3 -translate-x-1/2 rounded border-2 border-white bg-slate-900 shadow"
+                        style={{ left: `${pinLeft}%` }}
+                      />
+                    </div>
+                    <div className="mt-1.5 flex justify-between text-[11px] font-semibold text-slate-500">
+                      <span>Low</span>
+                      <span>Normal ({marker.refMin ?? '—'} – {marker.refMax ?? '—'} {marker.unit})</span>
+                      <span>High / Critical</span>
+                    </div>
+                  </div>
+
+                  <p className="mt-3 text-sm font-medium text-slate-700">{marker.plainMeaning}</p>
+
+                  {marker.needsVerification && (
+                    <div className="mt-2.5 rounded-lg border border-amber-400 bg-amber-50 p-2 text-xs font-bold text-amber-900">
+                      ⚠️ Low scan confidence — double-check this value against your printed lab report.
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function ReminderModal({ isOpen, onClose, medications, language }) {
+      const [phone, setPhone] = useState('+91');
+      const [channel, setChannel] = useState('whatsapp');
+      const [submitting, setSubmitting] = useState(false);
+      const [error, setError] = useState('');
+      const [receipt, setReceipt] = useState(null);
+
+      if (!isOpen) return null;
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError('');
+        setSubmitting(true);
+        try {
+          const res = await fetch('/api/reminders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone, channel, language, medications }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not schedule reminders.');
+          setReceipt(data);
+        } catch (err) {
+          setError(err.message);
+        } finally {
+          setSubmitting(false);
+        }
+      };
+
+      const handleClose = () => {
+        setReceipt(null);
+        setError('');
+        onClose();
+      };
+
+      return (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-lg font-extrabold text-slate-900">📲 1-Tap Dose Reminders</h3>
+              <button type="button" onClick={handleClose} aria-label="Close modal" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100">
+                <XIcon className="h-5 w-5" />
+              </button>
+            </div>
+
+            {receipt ? (
+              <div className="mt-4 space-y-3">
+                <div className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-extrabold text-emerald-800">
+                  <CheckCircle2 className="h-5 w-5 shrink-0" />
+                  <span>{receipt.scheduledCount} Daily Reminders Scheduled ({receipt.mode})</span>
+                </div>
+                <p className="text-xs font-semibold text-slate-500">
+                  Session ID: <code className="rounded bg-slate-100 px-1.5 py-0.5">{receipt.sessionId}</code>
+                </p>
+                <ul className="max-h-56 space-y-2 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
+                  {receipt.previewMessages.map((m, i) => (
+                    <li key={i} className="leading-relaxed">
+                      <strong className="text-teal-800">{m.slot}:</strong> {m.body}
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" onClick={handleClose} className="w-full rounded-xl bg-teal-700 py-3 text-sm font-bold text-white hover:bg-teal-800">
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+                <div>
+                  <label className="block text-sm font-bold text-slate-700">Mobile Number (with country code)</label>
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+919876543210"
+                    className="mt-1.5 w-full rounded-xl border-2 border-slate-300 px-3.5 py-3 text-base font-semibold text-slate-900 focus:border-teal-700 focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setChannel('whatsapp')}
+                    className={`flex items-center justify-center gap-2 rounded-xl border-2 py-2.5 text-sm font-bold ${
+                      channel === 'whatsapp' ? 'border-teal-700 bg-teal-50 text-teal-900' : 'border-slate-200 bg-white text-slate-700'
+                    }`}
+                  >
+                    <MessageSquare className="h-4 w-4" /> WhatsApp
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChannel('sms')}
+                    className={`flex items-center justify-center gap-2 rounded-xl border-2 py-2.5 text-sm font-bold ${
+                      channel === 'sms' ? 'border-teal-700 bg-teal-50 text-teal-900' : 'border-slate-200 bg-white text-slate-700'
+                    }`}
+                  >
+                    <Smartphone className="h-4 w-4" /> SMS
+                  </button>
+                </div>
+
+                {error && <p className="text-xs font-bold text-red-700">{error}</p>}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full rounded-xl bg-green-600 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-green-700 disabled:opacity-50"
+                >
+                  {submitting ? 'Scheduling...' : 'Activate Daily Reminders'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [mode, setMode] = useState('auto');
+      const [language, setLanguage] = useState('hi');
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState('');
+      const [result, setResult] = useState(null);
+      const [reminderOpen, setReminderOpen] = useState(false);
+      const [dragActive, setDragActive] = useState(false);
+
+      const cameraInputRef = useRef(null);
+      const uploadInputRef = useRef(null);
+
+      const activeVoiceSummary = buildVoiceSummary(result, language);
+
+      const handleSamplePreset = async (sampleId) => {
+        setLoading(true);
+        setError('');
+        try {
+          const res = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sampleId, language }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not load sample preset.');
+          setResult(data);
+        } catch (err) {
+          setError(err.message);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      const handleFileUpload = async (file) => {
+        if (!file || (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|heic)$/i.test(file.name))) {
+          setError('Please select a valid image file (JPG, PNG, or WebP).');
+          return;
+        }
+
+        setLoading(true);
+        setError('');
+        let compressed = null;
+
+        try {
+          compressed = await compressImageToJpegBase64(file);
+          const res = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              imageBase64: compressed.base64,
+              mimeType: compressed.mimeType,
+              mode,
+              language,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Analysis failed.');
+          setResult(data);
+        } catch (err) {
+          setError(err.message);
+        } finally {
+          compressed = null;
+          if (cameraInputRef.current) cameraInputRef.current.value = '';
+          if (uploadInputRef.current) uploadInputRef.current.value = '';
+          setLoading(false);
+        }
+      };
+
+      return (
+        <div className="min-h-screen bg-[#f8fafc] text-slate-900">
+          <header className="sticky top-0 z-30 border-b-2 border-slate-200 bg-white/95 backdrop-blur">
+            <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <div>
+                <h1 className="text-xl font-black tracking-tight text-teal-800 sm:text-2xl">🩺 MedSaarthi</h1>
+                <p className="text-xs font-semibold text-slate-500">Prescription &amp; Lab Decoder for Every Patient</p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-extrabold text-teal-800">
+                  <Lock className="h-3.5 w-3.5" />
+                  Privacy: Photos Auto-Purged
+                </span>
+
+                <select
+                  aria-label="Select regional language"
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  className="rounded-xl border-2 border-teal-700 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none sm:text-sm"
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code}>{l.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </header>
+
+          <main className="mx-auto max-w-3xl space-y-4 px-4 py-5">
+            <div role="tablist" aria-label="Document mode" className="grid grid-cols-3 gap-2">
+              {[
+                { id: 'auto', label: 'Auto Detect', icon: <Sparkles className="h-4 w-4" /> },
+                { id: 'prescription', label: 'Prescription', icon: <FileText className="h-4 w-4" /> },
+                { id: 'lab', label: 'Lab Report', icon: <FlaskConical className="h-4 w-4" /> },
+              ].map((tab) => {
+                const active = mode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setMode(tab.id)}
+                    className={`flex items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-xs font-extrabold transition sm:text-sm ${
+                      active ? 'border-teal-700 bg-teal-700 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-teal-400'
+                    }`}
+                  >
+                    {tab.icon}
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <section className="rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-sm">
+              <div
+                onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={(e) => { e.preventDefault(); setDragActive(false); handleFileUpload(e.dataTransfer.files?.[0]); }}
+                className={`rounded-xl border-2 border-dashed p-5 text-center transition ${
+                  dragActive ? 'border-teal-700 bg-teal-100' : 'border-teal-600 bg-teal-50/70'
+                }`}
+              >
+                <p className="text-base font-extrabold text-slate-900 sm:text-lg">
+                  Snap a Prescription or Blood Test Report
+                </p>
+                <p className="mt-1 text-xs font-medium text-slate-600 sm:text-sm">
+                  Works on handwritten Indian prescriptions &amp; diagnostic lab panels
+                </p>
+
+                <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-teal-800 active:scale-95 disabled:opacity-50"
+                  >
+                    <Camera className="h-4 w-4" /> Open Camera
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => uploadInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-5 py-3 text-sm font-extrabold text-slate-900 shadow-sm transition hover:bg-slate-50 active:scale-95 disabled:opacity-50"
+                  >
+                    <Upload className="h-4 w-4" /> Upload Photo
+                  </button>
+                </div>
+
+                <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => handleFileUpload(e.target.files?.[0])} />
+                <input ref={uploadInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e.target.files?.[0])} />
+              </div>
+
+              <div className="mt-4 border-t border-slate-200 pt-3.5">
+                <p className="mb-2 text-xs font-extrabold uppercase tracking-wide text-slate-500">
+                  ⚡ 1-Click Judge Demo Presets:
+                </p>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleSamplePreset('rx_warf_brufen')}
+                    className="rounded-xl border-2 border-red-600 bg-white px-4 py-3 text-sm font-extrabold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                  >
+                    💊 Sample Rx: Warf + Brufen Clash
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleSamplePreset('lab_hba1c')}
+                    className="rounded-xl border-2 border-teal-700 bg-white px-4 py-3 text-sm font-extrabold text-teal-800 transition hover:bg-teal-50 disabled:opacity-50"
+                  >
+                    🧪 Sample Lab: HbA1c 8.4% Report
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {loading && (
+              <div aria-live="polite" className="flex flex-col items-center justify-center rounded-2xl border-2 border-teal-700 bg-white p-6 text-center shadow-sm">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-teal-700" />
+                <p className="mt-2.5 text-sm font-bold text-slate-800">
+                  Decoding handwriting, running deterministic RxNorm/OpenFDA safety rules &amp; preparing regional voice…
+                </p>
+              </div>
+            )}
+
+            {error && (
+              <div role="alert" className="rounded-xl border-2 border-red-600 bg-red-50 p-3.5 text-sm font-bold text-red-800">
+                ⚠️ {error}
+              </div>
+            )}
+
+            {result && !loading && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-teal-50 px-3.5 py-2 text-xs font-extrabold text-teal-900">
+                <span className="inline-flex items-center gap-1.5">
+                  <Zap className="h-3.5 w-3.5 text-teal-700" />
+                  Completed in {(result.pipelineMs / 1000).toFixed(2)}s
+                  {result.modelUsed ? ` (${result.modelUsed})` : ''}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Trash2 className="h-3.5 w-3.5 text-teal-700" />
+                  Photo Purged from Memory
+                </span>
+              </div>
+            )}
+
+            {result?.detectedMode === 'prescription' && !loading && (
+              <PrescriptionView
+                prescription={result.prescription}
+                voiceSummary={activeVoiceSummary}
+                onOpenReminders={() => setReminderOpen(true)}
+              />
+            )}
+
+            {result?.detectedMode === 'lab' && !loading && (
+              <LabReportView labReport={result.labReport} voiceSummary={activeVoiceSummary} />
+            )}
+          </main>
+
+          <ReminderModal
+            isOpen={reminderOpen}
+            onClose={() => setReminderOpen(false)}
+            medications={result?.prescription?.medications || []}
+            language={language}
+          />
+
+          <footer className="mx-auto mt-8 max-w-3xl border-t border-slate-200 px-4 py-5 text-center text-xs font-medium text-slate-500">
+            <div className="inline-flex items-center justify-center gap-1.5">
+              <Info className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                <strong className="text-slate-700">Medical Disclaimer:</strong> Informational aid only — confirm all prescriptions, dosages, interactions, and lab interpretations with a licensed doctor or pharmacist.
+              </span>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
