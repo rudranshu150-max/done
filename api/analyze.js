@@ -334,12 +334,12 @@ async function extractWithGeminiServerSide(imageBase64, mimeType, requestedMode,
   }
 
   const langObj = SUPPORTED_LANGUAGES[languageCode] || SUPPORTED_LANGUAGES.hi;
-  const models = [
-    ...(process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL.trim()] : []),
-    'gemini-flash-latest',
-    'gemini-2.5-flash',
-    'gemini-2.0-flash',
-  ];
+const models = [
+  ...(process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL.trim()] : []),
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-flash-latest',
+];
 
   const prompt = `You are a clinical document OCR extraction engine specialized in Indian handwritten prescriptions and diagnostic lab reports.
 Rules:
