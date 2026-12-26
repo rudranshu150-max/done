@@ -1,5 +1,5 @@
 // MedSaarthi Vercel Serverless Pipeline — Powered by Groq Vision API
-// Zero persistent image storage + Deterministic Clinical DDI Safety Shield
+// Zero persistent image storage + Deterministic Clinical DDI Safety Shield + Full 12-Language Output
 
 const SUPPORTED_LANGUAGES = {
   hi: { name: 'Hindi', native: 'हिन्दी', speechCode: 'hi-IN' },
@@ -365,12 +365,12 @@ Return ONLY a valid JSON object matching this exact structure (no markdown, no e
   "medications": [
     {
       "rawText": "original line from prescription",
-      "brandName": "brand name written",
-      "genericSalt": "active generic salt if known",
+      "brandName": "brand name written in English/Latin script for pharmacy safety",
+      "genericSalt": "active generic salt in English for RxNorm lookup",
       "strength": "e.g. 500mg",
       "confidence": 0.9,
       "durationDays": 5,
-      "notes": "short note or handwriting warning",
+      "notes": "short patient-friendly note written in ${langObj.name} (${langObj.native})",
       "schedule": {
         "morning": { "take": true, "foodCue": "before_food" | "after_food" | "anytime" | null },
         "afternoon": { "take": false, "foodCue": null },
@@ -387,19 +387,20 @@ Return ONLY a valid JSON object matching this exact structure (no markdown, no e
       "refMax": 5.6,
       "status": "Low" | "Normal" | "High" | "Critical",
       "confidence": 0.95,
-      "plainMeaning": "simple 1-sentence explanation"
+      "plainMeaning": "simple 1-sentence explanation written in ${langObj.name} (${langObj.native})"
     }
   ],
-  "plainSummary": "clear plain-language summary for lab report",
-  "actionableNextStep": "clear doctor follow-up timeline for lab report"
+  "plainSummary": "clear plain-language summary written in ${langObj.name} (${langObj.native})",
+  "actionableNextStep": "clear doctor follow-up timeline written in ${langObj.name} (${langObj.native})"
 }
 
 Rules:
 1. Mode hint: "${requestedMode}". If "auto", detect whether this image is a "prescription" or "lab" report.
-2. NEVER hallucinate drugs, strengths, or numbers. If handwriting is unclear, set confidence below 0.70 and note uncertainty in "notes".
-3. Do NOT evaluate drug-drug interactions (a deterministic safety engine handles safety checks downstream).
-4. For Indian prescriptions, parse OD/BD/TDS, 1-0-1, 0-0-1, AC (before_food), PC (after_food), HS (night).
-5. For prescriptions, populate "medications" and leave "markers" as []. For lab reports, populate "markers", "plainSummary", and "actionableNextStep" and leave "medications" as [].`;
+2. NEVER hallucinate drugs, strengths, or numbers. If handwriting is unclear, set confidence below 0.70 and note uncertainty in "notes" in ${langObj.name}.
+3. Keep "brandName", "genericSalt", and "status" ("Low"/"Normal"/"High"/"Critical") in standard English so deterministic safety rules work accurately, while writing all patient explanations ("notes", "plainMeaning", "plainSummary", "actionableNextStep", "voiceSummaryLocalized") in natural ${langObj.name} (${langObj.native}).
+4. Do NOT evaluate drug-drug interactions (a deterministic safety engine handles safety checks downstream).
+5. For Indian prescriptions, parse OD/BD/TDS, 1-0-1, 0-0-1, AC (before_food), PC (after_food), HS (night).
+6. For prescriptions, populate "medications" and leave "markers" as []. For lab reports, populate "markers", "plainSummary", and "actionableNextStep" and leave "medications" as [].`;
 
   let lastErr = '';
   for (const model of models) {
@@ -535,5 +536,3 @@ export default async function handler(req, res) {
     body = null;
   }
 }
-
-   
