@@ -1,8 +1,7 @@
 // MedSaarthi WhatsApp Chatbot Webhook — Vonage Messages API Sandbox
 // Stack: Vercel Serverless (Node.js) + Groq Vision API + Vonage Messages Sandbox (Basic Auth)
 // Privacy: Downloaded photo bytes are zeroed out in RAM immediately after encoding.
-
-const WEB_APP_URL = (process.env.MEDSAARTHI_WEB_URL || 'https://done-ijd9.vercel.app').trim();
+// Diagnostic logging: Logs event metadata and exact API errors to Vercel Logs (never secrets or images).
 
 const SUPPORTED_LANGUAGES = {
   hi: { name: 'Hindi', script: 'Devanagari (हिन्दी)' },
@@ -98,8 +97,25 @@ const DDI_RULES = [
   },
 ];
 
+function cleanEnv(val = '') {
+  return String(val || '').trim().replace(/^['"]+|['"]+$/g, '');
+}
+
 function cleanE164Digits(num = '') {
-  return String(num || '').replace(/\D/g, '').replace(/^00/, '');
+  return cleanEnv(num).replace(/\D/g, '').replace(/^00/, '');
+}
+
+function maskPhone(num = '') {
+  const s = String(num || '');
+  return s.length > 4 ? `***${s.slice(-4)}` : '***';
+}
+
+function getWebAppUrl(req) {
+  const custom = cleanEnv(process.env.MEDSAARTHI_WEB_URL);
+  if (custom) return custom.replace(/\/+$/, '');
+  const host = req?.headers?.['x-forwarded-host'] || req?.headers?.host;
+  if (host) return `https://${String(host).split(',')[0].trim()}`;
+  return 'https://done-f12h.vercel.app';
 }
 
 function detectLanguage(text = '') {
@@ -137,20 +153,25 @@ async function parseJsonBody(req) {
     raw = Buffer.concat(chunks).toString('utf8');
   }
   if (!raw) return {};
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return {};
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      console.error('[MedSaarthi] Failed to parse inbound JSON body, length:', trimmed.length);
+      return {};
+    }
   }
+  return Object.fromEntries(new URLSearchParams(trimmed).entries());
 }
 
 function parseInboundVonageMessage(body = {}) {
   // Ignore delivery/status callbacks if pointed to the same URL
   if (body.status && !body.message_type && !body.message?.content) {
-    return { isStatusEvent: true };
+    return { isStatusEvent: true, status: body.status };
   }
 
-  // Vonage Messages API v1 format (default for modern Sandbox)
+  // Vonage Messages API v1 format (default for Messages Sandbox)
   if (body.message_type || typeof body.from === 'string') {
     const from = cleanE164Digits(body.from);
     const to = cleanE164Digits(body.to || process.env.VONAGE_SANDBOX_NUMBER);
@@ -179,7 +200,7 @@ function parseInboundVonageMessage(body = {}) {
     return { isStatusEvent: false, from, to, type, text, imageUrl, mimeType };
   }
 
-  return { isStatusEvent: true };
+  return { isStatusEvent: true, status: 'unrecognized_payload', keys: Object.keys(body || {}) };
 }
 
 function mapBrandToSalt(brandName = '', extractedSalt = '') {
@@ -210,8 +231,8 @@ function checkDeterministicDdi(medications = []) {
 }
 
 function getVonageAuthHeader() {
-  const apiKey = (process.env.VONAGE_API_KEY || '').trim();
-  const apiSecret = (process.env.VONAGE_API_SECRET || '').trim();
+  const apiKey = cleanEnv(process.env.VONAGE_API_KEY);
+  const apiSecret = cleanEnv(process.env.VONAGE_API_SECRET);
   if (!apiKey || !apiSecret) {
     throw new Error('Missing VONAGE_API_KEY or VONAGE_API_SECRET in Vercel Environment Variables.');
   }
@@ -224,10 +245,14 @@ async function sendVonageWhatsAppReply({ to, from, bodyText }) {
   const recipient = cleanE164Digits(to || '');
 
   if (!sender || !recipient) {
-    throw new Error('Missing sender (VONAGE_SANDBOX_NUMBER) or recipient phone number.');
+    const err = new Error('Missing sender (VONAGE_SANDBOX_NUMBER) or recipient phone number.');
+    err.isVonageSendError = true;
+    throw err;
   }
 
-  const endpoint = (process.env.VONAGE_SANDBOX_URL || 'https://messages-sandbox.nexmo.com/v1/messages').trim();
+  const endpoint = cleanEnv(
+    process.env.VONAGE_SANDBOX_URL || 'https://messages-sandbox.nexmo.com/v1/messages'
+  );
   const safeText = String(bodyText || '').slice(0, 3900);
 
   const res = await fetch(endpoint, {
@@ -246,10 +271,27 @@ async function sendVonageWhatsAppReply({ to, from, bodyText }) {
     }),
   });
 
-  const json = await res.json().catch(() => ({}));
+  const rawBody = await res.text().catch(() => '');
+  let json = {};
+  try {
+    json = rawBody ? JSON.parse(rawBody) : {};
+  } catch {
+    json = {};
+  }
+
   if (!res.ok) {
-    const detail = json?.detail || json?.title || `HTTP ${res.status}`;
-    throw new Error(`Vonage Sandbox send failed (${res.status}): ${detail}`);
+    const detail = json?.detail || json?.title || json?.error_title || rawBody.slice(0, 240) || `HTTP ${res.status}`;
+    const err = new Error(`Vonage Sandbox send failed (${res.status}): ${detail}`);
+    err.isVonageSendError = true;
+    err.statusCode = res.status;
+    console.error('[MedSaarthi] Vonage send error:', JSON.stringify({
+      status: res.status,
+      detail,
+      from: maskPhone(sender),
+      to: maskPhone(recipient),
+      endpoint,
+    }));
+    throw err;
   }
   return json;
 }
@@ -257,7 +299,6 @@ async function sendVonageWhatsAppReply({ to, from, bodyText }) {
 async function downloadVonageMedia(mediaUrl) {
   let res = await fetch(mediaUrl, { redirect: 'follow' });
 
-  // Retry with Basic Auth if media endpoint requires authentication
   if (res.status === 401 || res.status === 403) {
     res = await fetch(mediaUrl, {
       headers: { Authorization: getVonageAuthHeader() },
@@ -278,7 +319,7 @@ async function downloadVonageMedia(mediaUrl) {
 }
 
 async function callGroqJson(messages, preferredModels) {
-  const apiKey = (process.env.GROQ_API_KEY || '').trim();
+  const apiKey = cleanEnv(process.env.GROQ_API_KEY);
   if (!apiKey) {
     throw new Error('GROQ_API_KEY is missing in Vercel Environment Variables.');
   }
@@ -290,6 +331,7 @@ async function callGroqJson(messages, preferredModels) {
       temperature: 0.1,
       response_format: { type: 'json_object' },
       ...(model.includes('qwen') ? { reasoning_effort: 'none' } : {}),
+      ...(model.includes('gpt-oss') ? { reasoning_effort: 'low', max_tokens: 1800 } : {}),
       messages,
     };
 
@@ -325,10 +367,10 @@ async function callGroqJson(messages, preferredModels) {
 
 async function decodeWithGroqVision(imageBase64, mimeType, langCode) {
   const langObj = SUPPORTED_LANGUAGES[langCode] || SUPPORTED_LANGUAGES.hi;
+  const customModel = cleanEnv(process.env.GROQ_MODEL);
   const visionModels = [
-    ...(process.env.GROQ_MODEL ? [process.env.GROQ_MODEL.trim()] : []),
+    ...(customModel ? [customModel] : []),
     'qwen/qwen3.8-27b',
-    'meta-llama/llama-4-scout-17b-16e-instruct',
   ];
 
   const messages = [
@@ -377,7 +419,6 @@ Never hallucinate drugs or numbers; if handwriting is unclear, set confidence < 
 
   const extracted = await callGroqJson(messages, visionModels);
 
-  // Translation safety net if Vision replied in English for a non-English language
   if (
     langCode !== 'en' &&
     ((extracted.summaryLocalized && !hasNonLatinScript(extracted.summaryLocalized)) ||
@@ -398,19 +439,19 @@ Never hallucinate drugs or numbers; if handwriting is unclear, set confidence < 
             }),
           },
         ],
-        ['llama-3.3-70b-versatile', 'qwen/qwen3.8-27b']
+        ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b']
       );
       if (tr.summaryLocalized) extracted.summaryLocalized = tr.summaryLocalized;
       if (tr.nextStep) extracted.nextStep = tr.nextStep;
-    } catch {
-      // Keep original text if translation fallback fails
+    } catch (trErr) {
+      console.warn('[MedSaarthi] Translation fallback skipped:', trErr.message);
     }
   }
 
   return extracted;
 }
 
-function formatPrescriptionReply(meds, clashes, summaryLocalized, langCode) {
+function formatPrescriptionReply(meds, clashes, summaryLocalized, langCode, webUrl) {
   const isEnglish = langCode === 'en';
   const lines = ['*MedSaarthi — Prescription Decoder*'];
 
@@ -439,13 +480,13 @@ function formatPrescriptionReply(meds, clashes, summaryLocalized, langCode) {
 
   if (summaryLocalized) lines.push(`\n${summaryLocalized}`);
   lines.push(
-    `\nVoice audio, print & phone alarms (.ics): ${WEB_APP_URL}`,
+    `\nVoice audio, print & phone alarms (.ics): ${webUrl}`,
     '_Photo auto-purged. Informational aid only — confirm with your doctor or pharmacist._'
   );
   return lines.join('\n');
 }
 
-function formatLabReply(data) {
+function formatLabReply(data, webUrl) {
   const lines = ['*MedSaarthi — Lab Report Decoder*\n'];
   for (const m of (data.markers || []).slice(0, 8)) {
     const tag = /high|critical/i.test(m.status) ? '[HIGH]' : /low/i.test(m.status) ? '[LOW]' : '[OK]';
@@ -454,24 +495,30 @@ function formatLabReply(data) {
   if (data.summaryLocalized) lines.push(`\n*Summary:* ${data.summaryLocalized}`);
   if (data.nextStep) lines.push(`\n*Next Step:* ${data.nextStep}`);
   lines.push(
-    `\nVisual range sliders & voice playback: ${WEB_APP_URL}`,
+    `\nVisual range sliders & voice playback: ${webUrl}`,
     '_Photo auto-purged. Confirm all results with your doctor._'
   );
   return lines.join('\n');
 }
 
 export default async function handler(req, res) {
+  const webUrl = getWebAppUrl(req);
+  const vKey = cleanEnv(process.env.VONAGE_API_KEY);
+  const vSecret = cleanEnv(process.env.VONAGE_API_SECRET);
+  const vNumber = cleanE164Digits(process.env.VONAGE_SANDBOX_NUMBER);
+
   if (req.method !== 'POST') {
     return res.status(200).json({
       status: 'ok',
       service: 'MedSaarthi WhatsApp Webhook (Vonage Messages Sandbox + Groq Vision)',
-      groqConfigured: Boolean(process.env.GROQ_API_KEY),
-      vonageConfigured: Boolean(
-        process.env.VONAGE_API_KEY &&
-          process.env.VONAGE_API_SECRET &&
-          process.env.VONAGE_SANDBOX_NUMBER
-      ),
-      webCompanion: WEB_APP_URL,
+      version: '2026-12-diag-v2',
+      groqConfigured: Boolean(cleanEnv(process.env.GROQ_API_KEY)),
+      vonageKeyConfigured: Boolean(vKey),
+      vonageSecretConfigured: Boolean(vSecret),
+      vonageSandboxNumberConfigured: Boolean(vNumber),
+      sandboxNumberLast4: vNumber ? vNumber.slice(-4) : null,
+      vonageConfigured: Boolean(vKey && vSecret && vNumber),
+      webCompanion: webUrl,
     });
   }
 
@@ -483,17 +530,30 @@ export default async function handler(req, res) {
     const body = await parseJsonBody(req);
     const msg = parseInboundVonageMessage(body);
 
-    // Acknowledge status callbacks with 200 so Vonage doesn't retry for 24h
     if (msg.isStatusEvent || !msg.from) {
+      console.log('[MedSaarthi] Ignored event:', JSON.stringify({
+        status: msg.status || null,
+        keys: msg.keys || Object.keys(body || {}),
+        hasFrom: Boolean(msg.from),
+      }));
       return res.status(200).json({ ok: true, ignored: true });
     }
 
     fromUser = msg.from;
-    toBot = msg.to || cleanE164Digits(process.env.VONAGE_SANDBOX_NUMBER || '');
+    toBot = msg.to || vNumber;
     const text = String(msg.text || '').trim();
     const lower = text.toLowerCase();
     const langCode = detectLanguage(text);
     const isEnglish = langCode === 'en';
+
+    console.log('[MedSaarthi] Inbound:', JSON.stringify({
+      type: msg.type,
+      from: maskPhone(fromUser),
+      to: maskPhone(toBot),
+      hasImage: Boolean(msg.imageUrl),
+      textLen: text.length,
+      langCode,
+    }));
 
     let replyText = '';
 
@@ -503,7 +563,7 @@ export default async function handler(req, res) {
       const extracted = await decodeWithGroqVision(imageBase64, media.mimeType, langCode);
 
       if (extracted.detectedMode === 'lab') {
-        replyText = formatLabReply(extracted);
+        replyText = formatLabReply(extracted, webUrl);
       } else {
         const enrichedMeds = (extracted.medications || []).map((m) => {
           const mapped = mapBrandToSalt(m.brandName, m.genericSalt);
@@ -514,7 +574,7 @@ export default async function handler(req, res) {
           };
         });
         const clashes = checkDeterministicDdi(enrichedMeds);
-        replyText = formatPrescriptionReply(enrichedMeds, clashes, extracted.summaryLocalized, langCode);
+        replyText = formatPrescriptionReply(enrichedMeds, clashes, extracted.summaryLocalized, langCode, webUrl);
       }
     } else if (lower.includes('sample rx') || lower === '1') {
       const sampleMeds = [
@@ -529,7 +589,8 @@ export default async function handler(req, res) {
         isEnglish
           ? 'Warfarin and Ibuprofen together sharply increase bleeding risk. Consult your doctor immediately.'
           : 'वॉरफेरिन और इबुप्रोफेन साथ लेने से ब्लीडिंग का गंभीर खतरा है। तुरंत अपने डॉक्टर से सलाह लें।',
-        langCode
+        langCode,
+        webUrl
       );
     } else if (lower.includes('sample lab') || lower === '2') {
       replyText = formatLabReply({
@@ -545,7 +606,7 @@ export default async function handler(req, res) {
         nextStep: isEnglish
           ? 'Review diabetes dosage with your doctor within 7 days.'
           : '7 दिनों के भीतर डॉक्टर से डायबिटीज दवा की खुराक की समीक्षा करें।',
-      });
+      }, webUrl);
     } else {
       replyText = [
         '*Welcome to MedSaarthi WhatsApp Bot!*',
@@ -556,7 +617,7 @@ export default async function handler(req, res) {
         '• Reply *1* for Sample Rx (Warf + Brufen Clash)',
         '• Reply *2* for Sample Lab (HbA1c 8.4% Report)',
         '',
-        `Full visual dashboard & voice player: ${WEB_APP_URL}`,
+        `Full visual dashboard & voice player: ${webUrl}`,
         '_Tip: Replies default to Hindi. Add "english", "bengali", "tamil", "telugu", "marathi", etc. in your message or photo caption to switch language._',
       ].join('\n');
     }
@@ -567,17 +628,20 @@ export default async function handler(req, res) {
       bodyText: replyText,
     });
 
+    console.log('[MedSaarthi] Reply sent OK, uuid:', vonageRes.message_uuid || null);
     return res.status(200).json({ ok: true, messageUuid: vonageRes.message_uuid || null });
   } catch (err) {
-    if (fromUser && toBot) {
+    console.error('[MedSaarthi] ERROR:', err.message);
+    // Do NOT resend to Vonage if the Vonage send call itself failed (prevents 429 rate-limit loops)
+    if (!err.isVonageSendError && fromUser && toBot) {
       try {
         await sendVonageWhatsAppReply({
           to: fromUser,
           from: toBot,
           bodyText: `MedSaarthi could not process that right now: ${err.message}\n\nReply *1* or *2* to test the demo presets.`,
         });
-      } catch {
-        // Return 200 below so Vonage does not infinitely retry this failed event
+      } catch (secondaryErr) {
+        console.error('[MedSaarthi] Fallback reply failed:', secondaryErr.message);
       }
     }
     return res.status(200).json({ ok: false, error: err.message });
