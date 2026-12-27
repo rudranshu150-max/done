@@ -209,7 +209,9 @@ function buildLanguageConfirmedMessage(langCode, webUrl) {
     return [
       `भाषा *${info.name} (${info.native})* सेट हो गई है।`,
       '',
-      'अब किसी भी दवा के पर्चे या ब्लड टेस्ट रिपोर्ट की *फ़ोटो* भेजें, या डेमो आज़माएं:',
+      'आप ये सब कर सकते हैं:',
+      '• किसी भी पर्चे या लैब रिपोर्ट की *फ़ोटो* भेजें',
+      '• किसी भी दवा के बारे में *सवाल पूछें* (जैसे: _"Dolo 650 किस काम आती है?"_ या _"क्या Warf और Brufen साथ ले सकते हैं?"_)',
       '• *1* — सैंपल पर्चा (Warf + Brufen टकराव)',
       '• *2* — सैंपल लैब (HbA1c 8.4% रिपोर्ट)',
       '• *lang* — कभी भी भाषा बदलें',
@@ -220,7 +222,9 @@ function buildLanguageConfirmedMessage(langCode, webUrl) {
   return [
     `Language set to *${info.name} (${info.native})*.`,
     '',
-    'Now send a *photo* of any prescription or blood test report, or try a demo:',
+    'Here is what you can do now:',
+    '• Send a *photo* of any prescription or lab report',
+    '• *Ask any medicine question* (e.g., _"What is Dolo 650 used for?"_, _"Side effects of Pan-D?"_, or _"Can I take Warf with Brufen?"_)',
     '• *1* — Sample Rx (Warf + Brufen Clash)',
     '• *2* — Sample Lab (HbA1c 8.4% Report)',
     '• *lang* — Change language anytime',
@@ -543,6 +547,142 @@ Never hallucinate drugs or numbers; if handwriting is unclear, set confidence < 
   return extracted;
 }
 
+
+function findMentionedMedsInText(text = '') {
+  const lower = String(text || '').toLowerCase();
+  const found = [];
+  const seenSalts = new Set();
+
+  for (const [brand, info] of Object.entries(INDIAN_BRAND_TO_SALT)) {
+    const escaped = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`\\b${escaped}\\b`, 'i');
+    if (regex.test(lower)) {
+      const saltKey = info.genericSalt.toLowerCase();
+      if (!seenSalts.has(saltKey)) {
+        seenSalts.add(saltKey);
+        found.push({ brandName: brand, genericSalt: info.genericSalt, strength: info.defaultStrength });
+      }
+    }
+  }
+
+  // Also check raw generic salts directly mentioned in DDI rules
+  const knownSalts = ['warfarin', 'ibuprofen', 'aspirin', 'diclofenac', 'clopidogrel', 'omeprazole', 'telmisartan', 'metformin', 'atorvastatin', 'azithromycin', 'paracetamol', 'pantoprazole'];
+  for (const salt of knownSalts) {
+    if (new RegExp(`\\b${salt}\\b`, 'i').test(lower) && !seenSalts.has(salt)) {
+      seenSalts.add(salt);
+      found.push({ brandName: salt, genericSalt: salt.charAt(0).toUpperCase() + salt.slice(1), strength: '' });
+    }
+  }
+
+  return found;
+}
+
+async function callGroqText(messages, preferredModels) {
+  const apiKey = cleanEnv(process.env.GROQ_API_KEY);
+  if (!apiKey) {
+    throw new Error('GROQ_API_KEY is missing in Vercel Environment Variables.');
+  }
+
+  let lastErr = '';
+  for (const model of preferredModels) {
+    const payload = {
+      model,
+      temperature: 0.25,
+      max_tokens: 700,
+      ...(model.includes('qwen') ? { reasoning_effort: 'none' } : {}),
+      ...(model.includes('gpt-oss') ? { reasoning_effort: 'low' } : {}),
+      messages,
+    };
+
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) {
+        const raw = json?.choices?.[0]?.message?.content || '';
+        const cleaned = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        if (cleaned) return cleaned;
+      }
+      lastErr = `${model}: ${json?.error?.message || res.status}`;
+      if (res.status === 401 || res.status === 403) throw new Error(lastErr);
+    } catch (err) {
+      if (String(err.message).includes('401') || String(err.message).includes('403')) throw err;
+      lastErr = `${model}: ${err.message}`;
+    }
+  }
+  throw new Error(`Groq Medicine Q&A failed (${lastErr}).`);
+}
+
+async function answerMedicineQuestion({ question, langCode, lastMeds = [], webUrl }) {
+  const langObj = SUPPORTED_LANGUAGES[langCode] || SUPPORTED_LANGUAGES.hi;
+  const isEnglish = langCode === 'en';
+
+  // Run deterministic safety check on any medicines mentioned in the question + recent prescription
+  const mentioned = findMentionedMedsInText(question);
+  const combinedMeds = [...mentioned, ...(Array.isArray(lastMeds) ? lastMeds : [])];
+  const clashes = checkDeterministicDdi(combinedMeds);
+
+  const recentContext =
+    Array.isArray(lastMeds) && lastMeds.length > 0
+      ? `User's recently scanned prescription medicines: ${lastMeds
+          .map((m) => `${m.brandName} (${m.genericSalt} ${m.strength || ''})`)
+          .join(', ')}.`
+      : 'No prior prescription scanned in this session.';
+
+  const clashContext =
+    clashes.length > 0
+      ? `CRITICAL DETERMINISTIC SAFETY ALERTS DETECTED: ${clashes
+          .map((c) => `${c.drugA} + ${c.drugB} (${c.severity}): ${c.en}`)
+          .join(' | ')}`
+      : '';
+
+  const qaModels = [
+    'llama-3.3-70b-versatile',
+    'qwen/qwen3.8-27b',
+    'openai/gpt-oss-120b',
+  ];
+
+  const messages = [
+    {
+      role: 'system',
+      content: `You are MedSaarthi, a helpful, safe, and clear Indian medicine & health information assistant on WhatsApp.
+Rules:
+1. Reply STRICTLY in ${langObj.name} using ${langObj.script} script.
+2. Keep the reply concise and easy to read on WhatsApp (use short bullet points and *bold* for medicine names/headings, under 160 words).
+3. Answer questions about Indian medicine brands, generic salts, uses, common side effects, food timing (before/after food), missed doses, and drug interactions accurately.
+4. Never prescribe new medicines, never tell a patient to stop a prescribed medicine without consulting their doctor, and never diagnose serious conditions.
+5. If emergency symptoms are mentioned (chest pain, severe bleeding, trouble breathing, fainting), advise immediate emergency medical care.
+6. End with a 1-line reminder to confirm with a doctor or pharmacist.
+${recentContext}
+${clashContext}`.trim(),
+    },
+    {
+      role: 'user',
+      content: question,
+    },
+  ];
+
+  const aiReply = await callGroqText(messages, qaModels);
+
+  const parts = [];
+  if (clashes.length > 0) {
+    parts.push('*SAFETY SHIELD ALERT*');
+    for (const c of clashes) {
+      parts.push(`• *${c.drugA} + ${c.drugB}* (${c.severity}): ${isEnglish ? c.en : c.hi}`);
+    }
+    parts.push('');
+  }
+  parts.push(aiReply);
+  parts.push('', `_Reply *menu* for options or *lang* to switch language._`);
+  return parts.join('\n');
+}
+
 function formatPrescriptionReply(meds, clashes, summaryLocalized, langCode, webUrl) {
   const isEnglish = langCode === 'en';
   const lines = ['*MedSaarthi — Prescription Decoder*'];
@@ -603,7 +743,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       status: 'ok',
       service: 'MedSaarthi WhatsApp Webhook (Vonage Messages Sandbox + Groq Vision)',
-      version: '2026-12-lang-first-v4',
+      version: '2026-12-med-qa-v5',
       groqConfigured: Boolean(cleanEnv(process.env.GROQ_API_KEY)),
       vonageKeyConfigured: Boolean(vKey),
       vonageSecretConfigured: Boolean(vSecret),
@@ -671,6 +811,7 @@ export default async function handler(req, res) {
             const mapped = mapBrandToSalt(m.brandName, m.genericSalt);
             return { ...m, genericSalt: mapped.genericSalt, strength: m.strength || mapped.defaultStrength };
           });
+          setUserSession(fromUser, { lastMeds: enrichedMeds });
           const clashes = checkDeterministicDdi(enrichedMeds);
           replyText = formatPrescriptionReply(enrichedMeds, clashes, extracted.summaryLocalized, langCode, webUrl);
         }
@@ -703,6 +844,7 @@ export default async function handler(req, res) {
               strength: m.strength || mapped.defaultStrength,
             };
           });
+          setUserSession(fromUser, { lastMeds: enrichedMeds });
           const clashes = checkDeterministicDdi(enrichedMeds);
           replyText = formatPrescriptionReply(enrichedMeds, clashes, extracted.summaryLocalized, langCode, webUrl);
         }
@@ -712,6 +854,7 @@ export default async function handler(req, res) {
           { brandName: 'Brufen 400', genericSalt: 'Ibuprofen', strength: '400mg', confidence: 0.91, morning: true, night: true, foodCue: 'After food' },
           { brandName: 'Pan-D', genericSalt: 'Pantoprazole + Domperidone', strength: '40mg/30mg', confidence: 0.68, morning: true, foodCue: 'Before breakfast' },
         ];
+        setUserSession(fromUser, { lastMeds: sampleMeds });
         const clashes = checkDeterministicDdi(sampleMeds);
         replyText = formatPrescriptionReply(
           sampleMeds,
@@ -737,8 +880,15 @@ export default async function handler(req, res) {
             ? 'Review diabetes dosage with your doctor within 7 days.'
             : '7 दिनों के भीतर डॉक्टर से डायबिटीज दवा की खुराक की समीक्षा करें।',
         }, webUrl);
-      } else {
+      } else if (/^(hi|hello|hey|namaste|menu|help|start)$/i.test(lower)) {
         replyText = buildLanguageConfirmedMessage(langCode, webUrl);
+      } else {
+        replyText = await answerMedicineQuestion({
+          question: text,
+          langCode,
+          lastMeds: session.lastMeds || [],
+          webUrl,
+        });
       }
     }
 
