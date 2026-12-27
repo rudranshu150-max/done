@@ -163,18 +163,19 @@ function parseLanguageName(text = '') {
   };
   if (exactMap[trimmed]) return exactMap[trimmed];
 
-  if (/\b(english|en)\b/.test(trimmed)) return 'en';
-  if (/\b(hindi|hi)\b/.test(trimmed)) return 'hi';
-  if (/\b(bengali|bangla|bn)\b/.test(trimmed)) return 'bn';
-  if (/\b(telugu|te)\b/.test(trimmed)) return 'te';
-  if (/\b(marathi|mr)\b/.test(trimmed)) return 'mr';
-  if (/\b(tamil|ta)\b/.test(trimmed)) return 'ta';
-  if (/\b(gujarati|gu)\b/.test(trimmed)) return 'gu';
-  if (/\b(kannada|kn)\b/.test(trimmed)) return 'kn';
-  if (/\b(malayalam|ml)\b/.test(trimmed)) return 'ml';
-  if (/\b(punjabi|pa)\b/.test(trimmed)) return 'pa';
-  if (/\b(odia|oriya|or)\b/.test(trimmed)) return 'or';
-  if (/\b(urdu|ur)\b/.test(trimmed)) return 'ur';
+  // Match full language names only (avoid matching greetings like "hi" or words like "or")
+  if (/\benglish\b/.test(trimmed)) return 'en';
+  if (/\bhindi\b/.test(trimmed)) return 'hi';
+  if (/\b(bengali|bangla)\b/.test(trimmed)) return 'bn';
+  if (/\btelugu\b/.test(trimmed)) return 'te';
+  if (/\bmarathi\b/.test(trimmed)) return 'mr';
+  if (/\btamil\b/.test(trimmed)) return 'ta';
+  if (/\bgujarati\b/.test(trimmed)) return 'gu';
+  if (/\bkannada\b/.test(trimmed)) return 'kn';
+  if (/\bmalayalam\b/.test(trimmed)) return 'ml';
+  if (/\bpunjabi\b/.test(trimmed)) return 'pa';
+  if (/\b(odia|oriya)\b/.test(trimmed)) return 'or';
+  if (/\burdu\b/.test(trimmed)) return 'ur';
 
   return null;
 }
@@ -602,7 +603,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       status: 'ok',
       service: 'MedSaarthi WhatsApp Webhook (Vonage Messages Sandbox + Groq Vision)',
-      version: '2026-12-lang-first-v3',
+      version: '2026-12-lang-first-v4',
       groqConfigured: Boolean(cleanEnv(process.env.GROQ_API_KEY)),
       vonageKeyConfigured: Boolean(vKey),
       vonageSecretConfigured: Boolean(vSecret),
