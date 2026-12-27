@@ -233,6 +233,22 @@ function buildLanguageConfirmedMessage(langCode, webUrl) {
   ].join('\n');
 }
 
+
+function detectLangFromScript(text = '') {
+  const s = String(text || '');
+  if (/[\u0900-\u097F]/.test(s)) return 'hi';
+  if (/[\u0980-\u09FF]/.test(s)) return 'bn';
+  if (/[\u0C00-\u0C7F]/.test(s)) return 'te';
+  if (/[\u0B80-\u0BFF]/.test(s)) return 'ta';
+  if (/[\u0A80-\u0AFF]/.test(s)) return 'gu';
+  if (/[\u0C80-\u0CFF]/.test(s)) return 'kn';
+  if (/[\u0D00-\u0D7F]/.test(s)) return 'ml';
+  if (/[\u0A00-\u0A7F]/.test(s)) return 'pa';
+  if (/[\u0B00-\u0B7F]/.test(s)) return 'or';
+  if (/[\u0600-\u06FF]/.test(s)) return 'ur';
+  return 'en';
+}
+
 function hasNonLatinScript(text = '') {
   return /[\u0600-\u06FF\u0900-\u0D7F]/.test(String(text || ''));
 }
@@ -582,7 +598,7 @@ Return ONLY valid JSON.`,
     { "name": "test name", "value": "8.4", "unit": "%", "status": "Low" | "Normal" | "High" | "Critical" }
   ]
 }
-Never hallucinate drugs or numbers; if handwriting is unclear, set confidence < 0.70. Do NOT evaluate drug-drug interactions.`,
+STRICT ZERO-HALLUCINATION: Never guess or fabricate drugs, dosages, or lab numbers. If the image is blurry, unreadable, or not a medical document, return empty medications/markers arrays and clearly state in summaryLocalized (in ${langObj.name}) that you could not read it clearly and cannot guess, so please send a clearer photo or consult a doctor/pharmacist. If handwriting is partially unclear, set confidence < 0.70. Do NOT evaluate drug-drug interactions.`,
         },
         {
           type: 'image_url',
@@ -707,12 +723,12 @@ async function answerMedicineQuestion({ question, langCode, lastMeds = [], webUr
   const combinedMeds = [...mentioned, ...(Array.isArray(lastMeds) ? lastMeds : [])];
   const clashes = checkDeterministicDdi(combinedMeds);
 
-  const recentContext =
-    Array.isArray(lastMeds) && lastMeds.length > 0
-      ? `User's recently scanned prescription medicines: ${lastMeds
-          .map((m) => `${m.brandName} (${m.genericSalt} ${m.strength || ''})`)
-          .join(', ')}.`
-      : 'No prior prescription scanned in this session.';
+  const hasScannedRx = Array.isArray(lastMeds) && lastMeds.length > 0;
+  const recentContext = hasScannedRx
+    ? `ONLY these medicines are in the user's scanned prescription: [${lastMeds
+        .map((m) => `${m.brandName} (${m.genericSalt} ${m.strength || ''})`)
+        .join(', ')}]. Any other medicine the user asks about is NOT in their scanned prescription.`
+    : 'NO prescription has been scanned in this session. Do NOT claim any medicine is in the user\'s prescription.';
 
   const clashContext =
     clashes.length > 0
@@ -734,10 +750,12 @@ async function answerMedicineQuestion({ question, langCode, lastMeds = [], webUr
 Rules:
 1. Reply STRICTLY in ${langObj.name} using ${langObj.script} script.
 2. Keep the reply concise and easy to read on WhatsApp (use short bullet points and *bold* for medicine names/headings, under 160 words).
-3. Answer questions about Indian medicine brands, generic salts, uses, common side effects, food timing (before/after food), missed doses, and drug interactions accurately.
-4. Never prescribe new medicines, never tell a patient to stop a prescribed medicine without consulting their doctor, and never diagnose serious conditions.
-5. If emergency symptoms are mentioned (chest pain, severe bleeding, trouble breathing, fainting), advise immediate emergency medical care.
-6. End with a 1-line reminder to confirm with a doctor or pharmacist.
+3. Answer questions about Indian medicine brands, generic salts, uses, common side effects, food timing (before/after food), missed doses, and drug interactions ONLY when you are certain of the facts.
+4. STRICT HONESTY / ZERO WRONG ADVICE: If the user's message is unclear, incomplete, gibberish, misspelled beyond recognition, or asks about a medicine/brand/composition you are NOT 100% sure about, NEVER guess or give wrong advice. Clearly say (in ${langObj.name}) that you could not understand or do not have confirmed information about it, and ask them to send a clearer question or prescription photo and consult a doctor or pharmacist.
+5. STRICT PRESCRIPTION ACCURACY: NEVER say a medicine is in the user's prescription unless it is explicitly listed in the scanned prescription list below. If the user asks about a separate medicine that is NOT in their scanned prescription (or if no prescription was scanned), clearly state that it is NOT in their prescription before answering their question.
+6. Never prescribe new medicines, never tell a patient to stop a prescribed medicine without consulting their doctor, and never diagnose serious conditions.
+7. If emergency symptoms are mentioned (chest pain, severe bleeding, trouble breathing, fainting), advise immediate emergency medical care.
+8. End with a 1-line reminder to confirm with a doctor or pharmacist.
 ${recentContext}
 ${clashContext}`.trim(),
     },
@@ -822,7 +840,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       status: 'ok',
       service: 'MedSaarthi WhatsApp Webhook (Vonage Messages Sandbox + Groq Vision)',
-      version: '2026-12-voice-stt-v7',
+      version: '2026-12-strict-rx-v10',
       groqConfigured: Boolean(cleanEnv(process.env.GROQ_API_KEY)),
       vonageKeyConfigured: Boolean(vKey),
       vonageSecretConfigured: Boolean(vSecret),
@@ -904,6 +922,15 @@ export default async function handler(req, res) {
           const clashes = checkDeterministicDdi(enrichedMeds);
           replyText = formatPrescriptionReply(enrichedMeds, clashes, extracted.summaryLocalized, langCode, webUrl);
         }
+      } else if (wasVoiceNote || text.split(/\s+/).filter(Boolean).length >= 3) {
+        const inferredLang = session?.langCode || detectLangFromScript(text);
+        setUserSession(fromUser, { langCode: inferredLang, awaitingLanguage: false });
+        replyText = await answerMedicineQuestion({
+          question: text,
+          langCode: inferredLang,
+          lastMeds: session?.lastMeds || [],
+          webUrl,
+        });
       } else {
         setUserSession(fromUser, { awaitingLanguage: true });
         replyText = buildLanguagePromptMessage(webUrl);
