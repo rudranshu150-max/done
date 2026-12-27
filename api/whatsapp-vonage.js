@@ -278,8 +278,9 @@ function parseInboundVonageMessage(body = {}) {
         ? String(body.image?.caption || '')
         : String(body.text || body.reply?.title || '');
     const imageUrl = type === 'image' ? String(body.image?.url || '') : '';
-    const mimeType = type === 'image' ? 'image/jpeg' : '';
-    return { isStatusEvent: false, from, to, type, text, imageUrl, mimeType };
+    const audioUrl = type === 'audio' ? String(body.audio?.url || '') : '';
+    const mimeType = type === 'image' ? 'image/jpeg' : (type === 'audio' ? 'audio/ogg' : '');
+    return { isStatusEvent: false, from, to, type, text, imageUrl, audioUrl, mimeType };
   }
 
   if (body.message?.content) {
@@ -292,8 +293,9 @@ function parseInboundVonageMessage(body = {}) {
         ? String(content.image?.caption || '')
         : String(content.text || '');
     const imageUrl = type === 'image' ? String(content.image?.url || '') : '';
-    const mimeType = type === 'image' ? 'image/jpeg' : '';
-    return { isStatusEvent: false, from, to, type, text, imageUrl, mimeType };
+    const audioUrl = type === 'audio' ? String(content.audio?.url || '') : '';
+    const mimeType = type === 'image' ? 'image/jpeg' : (type === 'audio' ? 'audio/ogg' : '');
+    return { isStatusEvent: false, from, to, type, text, imageUrl, audioUrl, mimeType };
   }
 
   return { isStatusEvent: true, status: 'unrecognized_payload', keys: Object.keys(body || {}) };
@@ -412,6 +414,83 @@ async function downloadVonageMedia(mediaUrl) {
   const base64 = buffer.toString('base64');
   buffer.fill(0);
   return { base64, mimeType: contentType.startsWith('image/') ? contentType.split(';')[0] : 'image/jpeg' };
+}
+
+
+async function downloadVonageAudio(audioUrl) {
+  let res = await fetch(audioUrl, { redirect: 'follow' });
+
+  if (res.status === 401 || res.status === 403) {
+    res = await fetch(audioUrl, {
+      headers: { Authorization: getVonageAuthHeader() },
+      redirect: 'follow',
+    });
+  }
+
+  if (!res.ok) {
+    throw new Error(`Could not download WhatsApp voice note (HTTP ${res.status}).`);
+  }
+
+  const rawType = (res.headers.get('content-type') || 'audio/ogg').split(';')[0].trim().toLowerCase();
+  const mimeType = rawType.startsWith('audio/') ? rawType : 'audio/ogg';
+  const arrayBuffer = await res.arrayBuffer();
+  const buffer = Buffer.from(arrayBuffer);
+  return { buffer, mimeType };
+}
+
+async function transcribeAudioWithGroq(audioBuffer, mimeType = 'audio/ogg') {
+  const apiKey = cleanEnv(process.env.GROQ_API_KEY);
+  if (!apiKey) {
+    throw new Error('GROQ_API_KEY is missing in Vercel Environment Variables.');
+  }
+
+  const extMap = {
+    'audio/ogg': 'ogg',
+    'audio/opus': 'ogg',
+    'audio/mpeg': 'mp3',
+    'audio/mp3': 'mp3',
+    'audio/mp4': 'm4a',
+    'audio/m4a': 'm4a',
+    'audio/aac': 'm4a',
+    'audio/wav': 'wav',
+    'audio/webm': 'webm',
+  };
+  const ext = extMap[mimeType] || 'ogg';
+  const models = ['whisper-large-v3-turbo', 'whisper-large-v3'];
+
+  let lastErr = '';
+  try {
+    for (const model of models) {
+      const form = new FormData();
+      const blob = new Blob([audioBuffer], { type: mimeType });
+      form.append('file', blob, `voice.${ext}`);
+      form.append('model', model);
+      form.append('response_format', 'json');
+
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${apiKey}` },
+          body: form,
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && typeof json?.text === 'string') {
+          const transcript = json.text.trim();
+          if (transcript) return transcript;
+        }
+        lastErr = `${model}: ${json?.error?.message || res.status}`;
+        if (res.status === 401 || res.status === 403) throw new Error(lastErr);
+      } catch (err) {
+        if (String(err.message).includes('401') || String(err.message).includes('403')) throw err;
+        lastErr = `${model}: ${err.message}`;
+      }
+    }
+    throw new Error(`Voice transcription failed (${lastErr || 'empty audio'}).`);
+  } finally {
+    if (audioBuffer && typeof audioBuffer.fill === 'function') {
+      audioBuffer.fill(0); // Immediately wipe raw voice bytes from RAM
+    }
+  }
 }
 
 async function callGroqJson(messages, preferredModels) {
@@ -743,7 +822,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       status: 'ok',
       service: 'MedSaarthi WhatsApp Webhook (Vonage Messages Sandbox + Groq Vision)',
-      version: '2026-12-med-qa-v5',
+      version: '2026-12-voice-stt-v7',
       groqConfigured: Boolean(cleanEnv(process.env.GROQ_API_KEY)),
       vonageKeyConfigured: Boolean(vKey),
       vonageSecretConfigured: Boolean(vSecret),
@@ -768,11 +847,21 @@ export default async function handler(req, res) {
 
     fromUser = msg.from;
     toBot = msg.to || vNumber;
-    const text = String(msg.text || '').trim();
+    let text = String(msg.text || '').trim();
+    let wasVoiceNote = false;
+
+    if (msg.type === 'audio' && msg.audioUrl) {
+      const audioMedia = await downloadVonageAudio(msg.audioUrl);
+      text = await transcribeAudioWithGroq(audioMedia.buffer, audioMedia.mimeType);
+      wasVoiceNote = true;
+      console.log('[MedSaarthi] Voice note transcribed, len:', text.length);
+    }
+
     const lower = text.toLowerCase();
 
     const session = getUserSession(fromUser);
     const wantsLangMenu = /^(lang|language|change language|bhasha|भाषा)$/i.test(lower);
+    const isGreeting = /^(hi+|hello+|hey+|namaste|namaskar|start|good\s*(morning|afternoon|evening)|प्रणाम|नमस्ते|नमस्कार)[!.\s]*$/i.test(lower);
     const namedLang = parseLanguageName(text);
     const numberedLang = parseLanguageNumber(text);
 
@@ -786,8 +875,8 @@ export default async function handler(req, res) {
 
     let replyText = '';
 
-    // STEP 1: User explicitly asked to change language
-    if (wantsLangMenu) {
+    // STEP 1: Any greeting or explicit language request -> always show language selection menu
+    if ((wantsLangMenu || isGreeting) && msg.type !== 'image') {
       setUserSession(fromUser, { awaitingLanguage: true });
       replyText = buildLanguagePromptMessage(webUrl);
     }
@@ -880,7 +969,7 @@ export default async function handler(req, res) {
             ? 'Review diabetes dosage with your doctor within 7 days.'
             : '7 दिनों के भीतर डॉक्टर से डायबिटीज दवा की खुराक की समीक्षा करें।',
         }, webUrl);
-      } else if (/^(hi|hello|hey|namaste|menu|help|start)$/i.test(lower)) {
+      } else if (/^(menu|help)$/i.test(lower)) {
         replyText = buildLanguageConfirmedMessage(langCode, webUrl);
       } else {
         replyText = await answerMedicineQuestion({
@@ -890,6 +979,10 @@ export default async function handler(req, res) {
           webUrl,
         });
       }
+    }
+
+    if (wasVoiceNote && text) {
+      replyText = `🎤 _Heard: "${text}"_\n\n${replyText}`;
     }
 
     const vonageRes = await sendVonageWhatsAppReply({
