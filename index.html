@@ -1538,31 +1538,39 @@
       return { language, text, speechCode: langObj.speechCode };
     }
 
-    function downloadCalendarReminders(medications = []) {
-      const slotTimes = { morning: '080000', afternoon: '133000', night: '210000' };
+   function downloadCalendarReminders(medications = []) {
+      const slotTimes = {
+        morning: { start: '080000', end: '081500' },
+        afternoon: { start: '133000', end: '134500' },
+        night: { start: '210000', end: '211500' },
+      };
       const slotNames = { morning: 'Morning', afternoon: 'Afternoon', night: 'Night' };
       const now = new Date();
       const pad = (n) => String(n).padStart(2, '0');
       const dateStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+      const dtStamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
 
       const events = [];
       medications.forEach((med, idx) => {
         const days = Math.min(Math.max(Number(med.durationDays) || 7, 1), 60);
         ['morning', 'afternoon', 'night'].forEach((slot) => {
           const entry = med.schedule?.[slot];
-          if (entry?.take) {
-            const cue = entry.foodCue ? ` (${entry.foodCue.replace('_', ' ')})` : '';
+          const shouldTake = Boolean(entry?.take || med[slot]);
+          if (shouldTake) {
+            const cue = entry?.foodCue ? ` (${entry.foodCue.replace(/_/g, ' ')})` : '';
             events.push([
               'BEGIN:VEVENT',
               `UID:medsaarthi-${idx}-${slot}-${Date.now()}@medsaarthi.app`,
-              `DTSTART:${dateStr}T${slotTimes[slot]}`,
+              `DTSTAMP:${dtStamp}`,
+              `DTSTART:${dateStr}T${slotTimes[slot].start}`,
+              `DTEND:${dateStr}T${slotTimes[slot].end}`,
               `RRULE:FREQ=DAILY;COUNT=${days}`,
-              `SUMMARY:MedSaarthi ${slotNames[slot]} Dose: ${med.brandName} (${med.genericSalt} ${med.strength || ''})`,
-              `DESCRIPTION:Take ${med.brandName} (${med.genericSalt})${cue}. Confirm all doses with your doctor or pharmacist.`,
+              `SUMMARY:MedSaarthi ${slotNames[slot]} Dose: ${med.brandName || 'Medicine'} (${med.genericSalt || ''} ${med.strength || ''})`,
+              `DESCRIPTION:Take ${med.brandName || 'Medicine'} (${med.genericSalt || ''})${cue}. Confirm all doses with your doctor or pharmacist.`,
               'BEGIN:VALARM',
               'TRIGGER:-PT5M',
               'ACTION:DISPLAY',
-              `DESCRIPTION:Time for ${med.brandName}`,
+              `DESCRIPTION:Time for ${med.brandName || 'Medicine'}`,
               'END:VALARM',
               'END:VEVENT',
             ].join('\r\n'));
@@ -1570,11 +1578,16 @@
         });
       });
 
-      if (!events.length) return;
+      if (!events.length) {
+        alert('No morning, afternoon, or night dose slots were found to create alarms.');
+        return;
+      }
+
       const ics = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
         'PRODID:-//MedSaarthi//Dose Reminders//EN',
+        'CALSCALE:GREGORIAN',
         ...events,
         'END:VCALENDAR',
       ].join('\r\n');
@@ -1587,7 +1600,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
 
     function CameraModal({ isOpen, onClose, onCaptureBase64, onFallbackFile, t }) {
