@@ -1,22 +1,28 @@
 // MedSaarthi WhatsApp Chatbot Webhook — Vonage Messages API Sandbox
 // Stack: Vercel Serverless (Node.js) + Groq Vision API + Vonage Messages Sandbox (Basic Auth)
+// Flow: Language-first onboarding -> Prescription / Lab Photo OCR + Drug Clash Shield
 // Privacy: Downloaded photo bytes are zeroed out in RAM immediately after encoding.
-// Diagnostic logging: Logs event metadata and exact API errors to Vercel Logs (never secrets or images).
 
 const SUPPORTED_LANGUAGES = {
-  hi: { name: 'Hindi', script: 'Devanagari (हिन्दी)' },
-  en: { name: 'English', script: 'English' },
-  bn: { name: 'Bengali', script: 'Bengali (বাংলা)' },
-  te: { name: 'Telugu', script: 'Telugu (తెలుగు)' },
-  mr: { name: 'Marathi', script: 'Devanagari (मराठी)' },
-  ta: { name: 'Tamil', script: 'Tamil (தமிழ்)' },
-  gu: { name: 'Gujarati', script: 'Gujarati (ગુજરાતી)' },
-  kn: { name: 'Kannada', script: 'Kannada (ಕನ್ನಡ)' },
-  ml: { name: 'Malayalam', script: 'Malayalam (മലയാളം)' },
-  pa: { name: 'Punjabi', script: 'Gurmukhi (ਪੰਜਾਬੀ)' },
-  or: { name: 'Odia', script: 'Odia (ଓଡ଼ିଆ)' },
-  ur: { name: 'Urdu', script: 'Urdu Arabic script (اردو)' },
+  hi: { name: 'Hindi', native: 'हिन्दी', script: 'Devanagari (हिन्दी)' },
+  en: { name: 'English', native: 'English', script: 'English' },
+  bn: { name: 'Bengali', native: 'বাংলা', script: 'Bengali (বাংলা)' },
+  te: { name: 'Telugu', native: 'తెలుగు', script: 'Telugu (తెలుగు)' },
+  mr: { name: 'Marathi', native: 'मराठी', script: 'Devanagari (मराठी)' },
+  ta: { name: 'Tamil', native: 'தமிழ்', script: 'Tamil (தமிழ்)' },
+  gu: { name: 'Gujarati', native: 'ગુજરાતી', script: 'Gujarati (ગુજરાતી)' },
+  kn: { name: 'Kannada', native: 'ಕನ್ನಡ', script: 'Kannada (ಕನ್ನಡ)' },
+  ml: { name: 'Malayalam', native: 'മലയാളം', script: 'Malayalam (മലയാളം)' },
+  pa: { name: 'Punjabi', native: 'ਪੰਜਾਬੀ', script: 'Gurmukhi (ਪੰਜਾਬੀ)' },
+  or: { name: 'Odia', native: 'ଓଡ଼ିଆ', script: 'Odia (ଓଡ଼ିଆ)' },
+  ur: { name: 'Urdu', native: 'اردو', script: 'Urdu Arabic script (اردو)' },
 };
+
+const LANGUAGE_ORDER = ['hi', 'en', 'bn', 'te', 'mr', 'ta', 'gu', 'kn', 'ml', 'pa', 'or', 'ur'];
+
+// In-memory session store (lasts while Vercel serverless instance stays warm)
+const USER_SESSIONS = new Map();
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 const INDIAN_BRAND_TO_SALT = {
   warf: { genericSalt: 'Warfarin', defaultStrength: '5mg' },
@@ -118,20 +124,108 @@ function getWebAppUrl(req) {
   return 'https://done-f12h.vercel.app';
 }
 
-function detectLanguage(text = '') {
-  const lower = String(text || '').toLowerCase();
-  if (/\b(english|en)\b/.test(lower)) return 'en';
-  if (/\b(bengali|bangla|bn)\b/.test(lower)) return 'bn';
-  if (/\b(telugu|te)\b/.test(lower)) return 'te';
-  if (/\b(marathi|mr)\b/.test(lower)) return 'mr';
-  if (/\b(tamil|ta)\b/.test(lower)) return 'ta';
-  if (/\b(gujarati|gu)\b/.test(lower)) return 'gu';
-  if (/\b(kannada|kn)\b/.test(lower)) return 'kn';
-  if (/\b(malayalam|ml)\b/.test(lower)) return 'ml';
-  if (/\b(punjabi|pa)\b/.test(lower)) return 'pa';
-  if (/\b(odia|oriya|or)\b/.test(lower)) return 'or';
-  if (/\b(urdu|ur)\b/.test(lower)) return 'ur';
-  return 'hi';
+function getUserSession(phone = '') {
+  const key = cleanE164Digits(phone);
+  if (!key) return null;
+  const session = USER_SESSIONS.get(key);
+  if (!session) return null;
+  if (Date.now() - session.updatedAt > SESSION_TTL_MS) {
+    USER_SESSIONS.delete(key);
+    return null;
+  }
+  return session;
+}
+
+function setUserSession(phone = '', updates = {}) {
+  const key = cleanE164Digits(phone);
+  if (!key) return;
+  const existing = getUserSession(key) || { langCode: null, awaitingLanguage: true };
+  USER_SESSIONS.set(key, { ...existing, ...updates, updatedAt: Date.now() });
+}
+
+function parseLanguageName(text = '') {
+  const trimmed = String(text || '').trim().toLowerCase();
+  if (!trimmed) return null;
+
+  const exactMap = {
+    hindi: 'hi', 'हिन्दी': 'hi', 'हिंदी': 'hi',
+    english: 'en',
+    bengali: 'bn', bangla: 'bn', 'বাংলা': 'bn',
+    telugu: 'te', 'తెలుగు': 'te',
+    marathi: 'mr', 'मराठी': 'mr',
+    tamil: 'ta', 'தமிழ்': 'ta',
+    gujarati: 'gu', 'ગુજરાતી': 'gu',
+    kannada: 'kn', 'ಕನ್ನಡ': 'kn',
+    malayalam: 'ml', 'മലയാളം': 'ml',
+    punjabi: 'pa', 'ਪੰਜਾਬੀ': 'pa',
+    odia: 'or', oriya: 'or', 'ଓଡ଼ିଆ': 'or',
+    urdu: 'ur', 'اردو': 'ur',
+  };
+  if (exactMap[trimmed]) return exactMap[trimmed];
+
+  if (/\b(english|en)\b/.test(trimmed)) return 'en';
+  if (/\b(hindi|hi)\b/.test(trimmed)) return 'hi';
+  if (/\b(bengali|bangla|bn)\b/.test(trimmed)) return 'bn';
+  if (/\b(telugu|te)\b/.test(trimmed)) return 'te';
+  if (/\b(marathi|mr)\b/.test(trimmed)) return 'mr';
+  if (/\b(tamil|ta)\b/.test(trimmed)) return 'ta';
+  if (/\b(gujarati|gu)\b/.test(trimmed)) return 'gu';
+  if (/\b(kannada|kn)\b/.test(trimmed)) return 'kn';
+  if (/\b(malayalam|ml)\b/.test(trimmed)) return 'ml';
+  if (/\b(punjabi|pa)\b/.test(trimmed)) return 'pa';
+  if (/\b(odia|oriya|or)\b/.test(trimmed)) return 'or';
+  if (/\b(urdu|ur)\b/.test(trimmed)) return 'ur';
+
+  return null;
+}
+
+function parseLanguageNumber(text = '') {
+  const trimmed = String(text || '').trim().toLowerCase();
+  const match = trimmed.match(/^(?:lang(?:uage)?\s*)?([1-9]|1[0-2])$/);
+  if (!match) return null;
+  return LANGUAGE_ORDER[Number(match[1]) - 1] || null;
+}
+
+function buildLanguagePromptMessage(webUrl) {
+  const listLines = LANGUAGE_ORDER.map((code, idx) => {
+    const info = SUPPORTED_LANGUAGES[code];
+    return `${idx + 1}. ${info.name} (${info.native})`;
+  });
+  return [
+    '*Namaste! Welcome to MedSaarthi*',
+    'कृपया पहले अपनी भाषा चुनें / Please select your language first:',
+    '',
+    ...listLines,
+    '',
+    'Reply with a *number (1–12)* or language name (e.g., *1* for Hindi, *2* for English).',
+    `Web app: ${webUrl}`,
+  ].join('\n');
+}
+
+function buildLanguageConfirmedMessage(langCode, webUrl) {
+  const info = SUPPORTED_LANGUAGES[langCode] || SUPPORTED_LANGUAGES.hi;
+  if (langCode === 'hi') {
+    return [
+      `भाषा *${info.name} (${info.native})* सेट हो गई है।`,
+      '',
+      'अब किसी भी दवा के पर्चे या ब्लड टेस्ट रिपोर्ट की *फ़ोटो* भेजें, या डेमो आज़माएं:',
+      '• *1* — सैंपल पर्चा (Warf + Brufen टकराव)',
+      '• *2* — सैंपल लैब (HbA1c 8.4% रिपोर्ट)',
+      '• *lang* — कभी भी भाषा बदलें',
+      '',
+      `विज़ुअल डैशबोर्ड और वॉइस प्लेयर: ${webUrl}`,
+    ].join('\n');
+  }
+  return [
+    `Language set to *${info.name} (${info.native})*.`,
+    '',
+    'Now send a *photo* of any prescription or blood test report, or try a demo:',
+    '• *1* — Sample Rx (Warf + Brufen Clash)',
+    '• *2* — Sample Lab (HbA1c 8.4% Report)',
+    '• *lang* — Change language anytime',
+    '',
+    `Visual dashboard & voice player: ${webUrl}`,
+  ].join('\n');
 }
 
 function hasNonLatinScript(text = '') {
@@ -166,12 +260,10 @@ async function parseJsonBody(req) {
 }
 
 function parseInboundVonageMessage(body = {}) {
-  // Ignore delivery/status callbacks if pointed to the same URL
   if (body.status && !body.message_type && !body.message?.content) {
     return { isStatusEvent: true, status: body.status };
   }
 
-  // Vonage Messages API v1 format (default for Messages Sandbox)
   if (body.message_type || typeof body.from === 'string') {
     const from = cleanE164Digits(body.from);
     const to = cleanE164Digits(body.to || process.env.VONAGE_SANDBOX_NUMBER);
@@ -185,7 +277,6 @@ function parseInboundVonageMessage(body = {}) {
     return { isStatusEvent: false, from, to, type, text, imageUrl, mimeType };
   }
 
-  // Vonage Messages API v0.1 fallback format
   if (body.message?.content) {
     const content = body.message.content;
     const from = cleanE164Digits(body.from?.number || '');
@@ -314,7 +405,7 @@ async function downloadVonageMedia(mediaUrl) {
   const arrayBuffer = await res.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
   const base64 = buffer.toString('base64');
-  buffer.fill(0); // Immediately wipe raw image bytes from RAM
+  buffer.fill(0);
   return { base64, mimeType: contentType.startsWith('image/') ? contentType.split(';')[0] : 'image/jpeg' };
 }
 
@@ -481,7 +572,7 @@ function formatPrescriptionReply(meds, clashes, summaryLocalized, langCode, webU
   if (summaryLocalized) lines.push(`\n${summaryLocalized}`);
   lines.push(
     `\nVoice audio, print & phone alarms (.ics): ${webUrl}`,
-    '_Photo auto-purged. Informational aid only — confirm with your doctor or pharmacist._'
+    '_Reply *lang* anytime to switch language. Photo auto-purged. Confirm with your doctor or pharmacist._'
   );
   return lines.join('\n');
 }
@@ -496,7 +587,7 @@ function formatLabReply(data, webUrl) {
   if (data.nextStep) lines.push(`\n*Next Step:* ${data.nextStep}`);
   lines.push(
     `\nVisual range sliders & voice playback: ${webUrl}`,
-    '_Photo auto-purged. Confirm all results with your doctor._'
+    '_Reply *lang* anytime to switch language. Photo auto-purged. Confirm all results with your doctor._'
   );
   return lines.join('\n');
 }
@@ -511,7 +602,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       status: 'ok',
       service: 'MedSaarthi WhatsApp Webhook (Vonage Messages Sandbox + Groq Vision)',
-      version: '2026-12-diag-v2',
+      version: '2026-12-lang-first-v3',
       groqConfigured: Boolean(cleanEnv(process.env.GROQ_API_KEY)),
       vonageKeyConfigured: Boolean(vKey),
       vonageSecretConfigured: Boolean(vSecret),
@@ -531,11 +622,6 @@ export default async function handler(req, res) {
     const msg = parseInboundVonageMessage(body);
 
     if (msg.isStatusEvent || !msg.from) {
-      console.log('[MedSaarthi] Ignored event:', JSON.stringify({
-        status: msg.status || null,
-        keys: msg.keys || Object.keys(body || {}),
-        hasFrom: Boolean(msg.from),
-      }));
       return res.status(200).json({ ok: true, ignored: true });
     }
 
@@ -543,83 +629,116 @@ export default async function handler(req, res) {
     toBot = msg.to || vNumber;
     const text = String(msg.text || '').trim();
     const lower = text.toLowerCase();
-    const langCode = detectLanguage(text);
-    const isEnglish = langCode === 'en';
+
+    const session = getUserSession(fromUser);
+    const wantsLangMenu = /^(lang|language|change language|bhasha|भाषा)$/i.test(lower);
+    const namedLang = parseLanguageName(text);
+    const numberedLang = parseLanguageNumber(text);
 
     console.log('[MedSaarthi] Inbound:', JSON.stringify({
       type: msg.type,
       from: maskPhone(fromUser),
-      to: maskPhone(toBot),
       hasImage: Boolean(msg.imageUrl),
-      textLen: text.length,
-      langCode,
+      savedLang: session?.langCode || null,
+      awaitingLanguage: Boolean(session?.awaitingLanguage),
     }));
 
     let replyText = '';
 
-    if (msg.type === 'image' && msg.imageUrl) {
-      const media = await downloadVonageMedia(msg.imageUrl);
-      imageBase64 = media.base64;
-      const extracted = await decodeWithGroqVision(imageBase64, media.mimeType, langCode);
-
-      if (extracted.detectedMode === 'lab') {
-        replyText = formatLabReply(extracted, webUrl);
+    // STEP 1: User explicitly asked to change language
+    if (wantsLangMenu) {
+      setUserSession(fromUser, { awaitingLanguage: true });
+      replyText = buildLanguagePromptMessage(webUrl);
+    }
+    // STEP 2: User is choosing a language (first-time user or awaitingLanguage === true)
+    else if (!session || session.awaitingLanguage || !session.langCode) {
+      const pickedLang = numberedLang || namedLang;
+      if (pickedLang && msg.type !== 'image') {
+        setUserSession(fromUser, { langCode: pickedLang, awaitingLanguage: false });
+        replyText = buildLanguageConfirmedMessage(pickedLang, webUrl);
+      } else if (msg.type === 'image' && msg.imageUrl) {
+        // If they sent a photo immediately, decode in caption language or Hindi, and remember it
+        const langCode = namedLang || 'hi';
+        setUserSession(fromUser, { langCode, awaitingLanguage: false });
+        const media = await downloadVonageMedia(msg.imageUrl);
+        imageBase64 = media.base64;
+        const extracted = await decodeWithGroqVision(imageBase64, media.mimeType, langCode);
+        if (extracted.detectedMode === 'lab') {
+          replyText = formatLabReply(extracted, webUrl);
+        } else {
+          const enrichedMeds = (extracted.medications || []).map((m) => {
+            const mapped = mapBrandToSalt(m.brandName, m.genericSalt);
+            return { ...m, genericSalt: mapped.genericSalt, strength: m.strength || mapped.defaultStrength };
+          });
+          const clashes = checkDeterministicDdi(enrichedMeds);
+          replyText = formatPrescriptionReply(enrichedMeds, clashes, extracted.summaryLocalized, langCode, webUrl);
+        }
       } else {
-        const enrichedMeds = (extracted.medications || []).map((m) => {
-          const mapped = mapBrandToSalt(m.brandName, m.genericSalt);
-          return {
-            ...m,
-            genericSalt: mapped.genericSalt,
-            strength: m.strength || mapped.defaultStrength,
-          };
-        });
-        const clashes = checkDeterministicDdi(enrichedMeds);
-        replyText = formatPrescriptionReply(enrichedMeds, clashes, extracted.summaryLocalized, langCode, webUrl);
+        setUserSession(fromUser, { awaitingLanguage: true });
+        replyText = buildLanguagePromptMessage(webUrl);
       }
-    } else if (lower.includes('sample rx') || lower === '1') {
-      const sampleMeds = [
-        { brandName: 'Warf 5', genericSalt: 'Warfarin', strength: '5mg', confidence: 0.95, night: true, foodCue: 'After dinner' },
-        { brandName: 'Brufen 400', genericSalt: 'Ibuprofen', strength: '400mg', confidence: 0.91, morning: true, night: true, foodCue: 'After food' },
-        { brandName: 'Pan-D', genericSalt: 'Pantoprazole + Domperidone', strength: '40mg/30mg', confidence: 0.68, morning: true, foodCue: 'Before breakfast' },
-      ];
-      const clashes = checkDeterministicDdi(sampleMeds);
-      replyText = formatPrescriptionReply(
-        sampleMeds,
-        clashes,
-        isEnglish
-          ? 'Warfarin and Ibuprofen together sharply increase bleeding risk. Consult your doctor immediately.'
-          : 'वॉरफेरिन और इबुप्रोफेन साथ लेने से ब्लीडिंग का गंभीर खतरा है। तुरंत अपने डॉक्टर से सलाह लें।',
-        langCode,
-        webUrl
-      );
-    } else if (lower.includes('sample lab') || lower === '2') {
-      replyText = formatLabReply({
-        markers: [
-          { name: 'HbA1c', value: '8.4', unit: '%', status: 'High' },
-          { name: 'Fasting Glucose', value: '162', unit: 'mg/dL', status: 'High' },
-          { name: 'eGFR (Kidney)', value: '88', unit: 'mL/min', status: 'Normal' },
-          { name: 'Hemoglobin', value: '11.2', unit: 'g/dL', status: 'Low' },
-        ],
-        summaryLocalized: isEnglish
-          ? 'Your 3-month average blood sugar (HbA1c 8.4%) is elevated, while kidney function is normal.'
-          : '3 महीने की औसत शुगर (HbA1c 8.4%) बढ़ी हुई है, जबकि किडनी की कार्यक्षमता सामान्य है।',
-        nextStep: isEnglish
-          ? 'Review diabetes dosage with your doctor within 7 days.'
-          : '7 दिनों के भीतर डॉक्टर से डायबिटीज दवा की खुराक की समीक्षा करें।',
-      }, webUrl);
+    }
+    // STEP 3: Language is already chosen — handle photo, 1/2 demos, or language name switch
+    else if (namedLang && msg.type !== 'image' && !lower.includes('sample')) {
+      setUserSession(fromUser, { langCode: namedLang, awaitingLanguage: false });
+      replyText = buildLanguageConfirmedMessage(namedLang, webUrl);
     } else {
-      replyText = [
-        '*Welcome to MedSaarthi WhatsApp Bot!*',
-        '',
-        'Send a *photo* of any handwritten prescription or blood test report to decode it instantly.',
-        '',
-        '*1-Tap Demo Presets:*',
-        '• Reply *1* for Sample Rx (Warf + Brufen Clash)',
-        '• Reply *2* for Sample Lab (HbA1c 8.4% Report)',
-        '',
-        `Full visual dashboard & voice player: ${webUrl}`,
-        '_Tip: Replies default to Hindi. Add "english", "bengali", "tamil", "telugu", "marathi", etc. in your message or photo caption to switch language._',
-      ].join('\n');
+      const langCode = namedLang || session.langCode || 'hi';
+      const isEnglish = langCode === 'en';
+
+      if (msg.type === 'image' && msg.imageUrl) {
+        const media = await downloadVonageMedia(msg.imageUrl);
+        imageBase64 = media.base64;
+        const extracted = await decodeWithGroqVision(imageBase64, media.mimeType, langCode);
+
+        if (extracted.detectedMode === 'lab') {
+          replyText = formatLabReply(extracted, webUrl);
+        } else {
+          const enrichedMeds = (extracted.medications || []).map((m) => {
+            const mapped = mapBrandToSalt(m.brandName, m.genericSalt);
+            return {
+              ...m,
+              genericSalt: mapped.genericSalt,
+              strength: m.strength || mapped.defaultStrength,
+            };
+          });
+          const clashes = checkDeterministicDdi(enrichedMeds);
+          replyText = formatPrescriptionReply(enrichedMeds, clashes, extracted.summaryLocalized, langCode, webUrl);
+        }
+      } else if (lower.includes('sample rx') || lower === '1') {
+        const sampleMeds = [
+          { brandName: 'Warf 5', genericSalt: 'Warfarin', strength: '5mg', confidence: 0.95, night: true, foodCue: 'After dinner' },
+          { brandName: 'Brufen 400', genericSalt: 'Ibuprofen', strength: '400mg', confidence: 0.91, morning: true, night: true, foodCue: 'After food' },
+          { brandName: 'Pan-D', genericSalt: 'Pantoprazole + Domperidone', strength: '40mg/30mg', confidence: 0.68, morning: true, foodCue: 'Before breakfast' },
+        ];
+        const clashes = checkDeterministicDdi(sampleMeds);
+        replyText = formatPrescriptionReply(
+          sampleMeds,
+          clashes,
+          isEnglish
+            ? 'Warfarin and Ibuprofen together sharply increase bleeding risk. Consult your doctor immediately.'
+            : 'वॉरफेरिन और इबुप्रोफेन साथ लेने से ब्लीडिंग का गंभीर खतरा है। तुरंत अपने डॉक्टर से सलाह लें।',
+          langCode,
+          webUrl
+        );
+      } else if (lower.includes('sample lab') || lower === '2') {
+        replyText = formatLabReply({
+          markers: [
+            { name: 'HbA1c', value: '8.4', unit: '%', status: 'High' },
+            { name: 'Fasting Glucose', value: '162', unit: 'mg/dL', status: 'High' },
+            { name: 'eGFR (Kidney)', value: '88', unit: 'mL/min', status: 'Normal' },
+            { name: 'Hemoglobin', value: '11.2', unit: 'g/dL', status: 'Low' },
+          ],
+          summaryLocalized: isEnglish
+            ? 'Your 3-month average blood sugar (HbA1c 8.4%) is elevated, while kidney function is normal.'
+            : '3 महीने की औसत शुगर (HbA1c 8.4%) बढ़ी हुई है, जबकि किडनी की कार्यक्षमता सामान्य है।',
+          nextStep: isEnglish
+            ? 'Review diabetes dosage with your doctor within 7 days.'
+            : '7 दिनों के भीतर डॉक्टर से डायबिटीज दवा की खुराक की समीक्षा करें।',
+        }, webUrl);
+      } else {
+        replyText = buildLanguageConfirmedMessage(langCode, webUrl);
+      }
     }
 
     const vonageRes = await sendVonageWhatsAppReply({
@@ -632,13 +751,12 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, messageUuid: vonageRes.message_uuid || null });
   } catch (err) {
     console.error('[MedSaarthi] ERROR:', err.message);
-    // Do NOT resend to Vonage if the Vonage send call itself failed (prevents 429 rate-limit loops)
     if (!err.isVonageSendError && fromUser && toBot) {
       try {
         await sendVonageWhatsAppReply({
           to: fromUser,
           from: toBot,
-          bodyText: `MedSaarthi could not process that right now: ${err.message}\n\nReply *1* or *2* to test the demo presets.`,
+          bodyText: `MedSaarthi could not process that right now: ${err.message}\n\nReply *lang* to choose your language.`,
         });
       } catch (secondaryErr) {
         console.error('[MedSaarthi] Fallback reply failed:', secondaryErr.message);
